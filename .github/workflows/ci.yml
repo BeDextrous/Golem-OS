@@ -15,8 +15,8 @@ jobs:
       NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
       NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
           cache: npm
@@ -25,4 +25,10 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      - uses: actions/cache@v4
+        with:
+          path: golem-os-web/.next/cache
+          key: nextjs-${{ runner.os }}-${{ hashFiles('golem-os-web/package-lock.json') }}-${{ hashFiles('golem-os-web/**/*.ts', 'golem-os-web/**/*.tsx') }}
+          restore-keys: |
+            nextjs-${{ runner.os }}-${{ hashFiles('golem-os-web/package-lock.json') }}-
       - run: npm run build

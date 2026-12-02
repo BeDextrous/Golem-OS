@@ -1,8 +1,14 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 
+// Repo root. Vercel CLI builds set outputFileTracingRoot to the repo root,
+// and Next requires turbopack.root to match, so set both explicitly.
+const repoRoot = path.join(__dirname, '..')
+
 const nextConfig: NextConfig = {
+  outputFileTracingRoot: repoRoot,
   turbopack: {
-    root: __dirname,
+    root: repoRoot,
   },
   async redirects() {
     return [
