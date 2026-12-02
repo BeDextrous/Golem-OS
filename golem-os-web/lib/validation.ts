@@ -67,6 +67,38 @@ export const financeSchema = z.strictObject({
   pillar: optionalEnum(PILLARS),
 })
 
+export const DEBT_KINDS = ['credit_card', 'fixed_loan', 'student_loan', 'other'] as const
+export const DEBT_STATUSES = ['active', 'paid_off'] as const
+
+const optionalMoney = z.preprocess(
+  v => (typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v)) ? Number(v) : blankToNull(v)),
+  z.number({ error: 'Must be a number' }).finite().min(0, 'Cannot be negative').max(1e11).nullish()
+)
+
+export const debtSchema = z.strictObject({
+  archived_at: optionalTimestamp,
+  name: z.string().trim().min(1, 'Name is required').max(200, 'Name is too long'),
+  // No .default() here: partial updates (archive, bulk edits) must not reset these. The database supplies defaults on insert.
+  pillar: z.enum(PILLARS).optional(),
+  kind: z.enum(DEBT_KINDS).optional(),
+  lender: optionalText(200),
+  balance: z.number({ error: 'Balance must be a number' }).finite().min(0, 'Balance cannot be negative').max(1e11),
+  apr: z.preprocess(
+    v => (typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v)) ? Number(v) : blankToNull(v)),
+    z.number({ error: 'APR must be a number' }).finite().min(0, 'APR cannot be negative').max(100, 'APR is a percent, 0 to 100').nullish()
+  ),
+  min_payment: optionalMoney,
+  credit_limit: optionalMoney,
+  due_day: z.preprocess(
+    v => (typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v)) ? Number(v) : blankToNull(v)),
+    z.number().int('Use a whole day').min(1, 'Day 1 to 31').max(31, 'Day 1 to 31').nullish()
+  ),
+  status: z.enum(DEBT_STATUSES).optional(),
+  balance_as_of: optionalDate,
+  source: optionalText(200),
+  notes: optionalText(2000),
+})
+
 const PILLARS_4 = ['life', 'dextrous', 'palette', 'pagemaster'] as const
 
 export const goalSchema = z.strictObject({
@@ -263,6 +295,7 @@ export const legalDocumentSchema = z.strictObject({
 export const TABLE_SCHEMAS = {
   tasks: taskSchema,
   finances: financeSchema,
+  debts: debtSchema,
   goals: goalSchema,
   objectives: objectiveSchema,
   notes: noteSchema,

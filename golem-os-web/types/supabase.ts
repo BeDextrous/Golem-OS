@@ -275,6 +275,69 @@ export type Database = {
         }
         Relationships: []
       }
+      debts: {
+        Row: {
+          apr: number | null
+          archived_at: string | null
+          balance: number
+          balance_as_of: string | null
+          created_at: string
+          credit_limit: number | null
+          due_day: number | null
+          id: number
+          kind: string
+          lender: string | null
+          min_payment: number | null
+          name: string
+          notes: string | null
+          pillar: string
+          source: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          apr?: number | null
+          archived_at?: string | null
+          balance?: number
+          balance_as_of?: string | null
+          created_at?: string
+          credit_limit?: number | null
+          due_day?: number | null
+          id?: number
+          kind?: string
+          lender?: string | null
+          min_payment?: number | null
+          name: string
+          notes?: string | null
+          pillar?: string
+          source?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          apr?: number | null
+          archived_at?: string | null
+          balance?: number
+          balance_as_of?: string | null
+          created_at?: string
+          credit_limit?: number | null
+          due_day?: number | null
+          id?: number
+          kind?: string
+          lender?: string | null
+          min_payment?: number | null
+          name?: string
+          notes?: string | null
+          pillar?: string
+          source?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       finances: {
         Row: {
           amount: number

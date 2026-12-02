@@ -77,6 +77,7 @@ describe('isCrudTable', () => {
 const VALID: Record<CrudTable, Record<string, unknown>> = {
   tasks: { name: 'Task', status: 'To Do', priority: 'High', pillar: 'palette', due_date: '2026-10-14', project_id: 3 },
   finances: { label: 'Rent', amount: -2000, entry_date: '2026-10-01', category: 'Housing', pillar: 'life' },
+  debts: { name: 'Chase Freedom', pillar: 'life', kind: 'credit_card', balance: 5000, apr: '24.99', min_payment: 150, credit_limit: '10000', due_day: '18', status: 'active', balance_as_of: '2026-10-15' },
   goals: { title: 'Ship Pagemaster', status: 'Active', pillar: 'dextrous', area: 'Product', notes: 'x' },
   objectives: { title: 'Beta', goal_id: 2, current_value: '3', target_value: 10, metric_unit: 'clients', deadline: '2026-12-31' },
   notes: { title: 'Idea', content: 'text', tags: 'a,b', pillar: 'life', updated_at: '2026-10-12T14:00:00.000Z' },
@@ -162,5 +163,32 @@ describe('new-table specifics', () => {
   })
   it('invoice billing_period must be YYYY-MM', () => {
     expect(TABLE_SCHEMAS.invoices.safeParse({ amount: 1, billing_period: '2026-10-01' }).success).toBe(false)
+  })
+})
+
+describe('debts', () => {
+  const ok = { name: 'SoFi', kind: 'student_loan', balance: 97319, apr: 5.6 }
+  it('accepts a minimal debt and coerces form strings', () => {
+    expect(TABLE_SCHEMAS.debts.safeParse(ok).success).toBe(true)
+    const r = TABLE_SCHEMAS.debts.safeParse({ ...ok, apr: '5.6', due_day: '15', min_payment: '3100' })
+    expect(r.success && [r.data.apr, r.data.due_day, r.data.min_payment]).toEqual([5.6, 15, 3100])
+  })
+  it('treats blank optional fields as null', () => {
+    const r = TABLE_SCHEMAS.debts.safeParse({ ...ok, apr: '', credit_limit: '', due_day: '' })
+    expect(r.success && [r.data.apr, r.data.credit_limit, r.data.due_day]).toEqual([null, null, null])
+  })
+  it('rejects negative balances, APR over 100, bad days and unknown kinds', () => {
+    expect(TABLE_SCHEMAS.debts.safeParse({ ...ok, balance: -1 }).success).toBe(false)
+    expect(TABLE_SCHEMAS.debts.safeParse({ ...ok, apr: 101 }).success).toBe(false)
+    expect(TABLE_SCHEMAS.debts.safeParse({ ...ok, apr: -1 }).success).toBe(false)
+    expect(TABLE_SCHEMAS.debts.safeParse({ ...ok, due_day: 32 }).success).toBe(false)
+    expect(TABLE_SCHEMAS.debts.safeParse({ ...ok, due_day: 0 }).success).toBe(false)
+    expect(TABLE_SCHEMAS.debts.safeParse({ ...ok, due_day: 1.5 }).success).toBe(false)
+    expect(TABLE_SCHEMAS.debts.safeParse({ ...ok, kind: 'mortgage' }).success).toBe(false)
+    expect(TABLE_SCHEMAS.debts.safeParse({ ...ok, name: '  ' }).success).toBe(false)
+  })
+  it('a partial update never injects defaults (archiving must not reset kind or status)', () => {
+    const r = TABLE_SCHEMAS.debts.partial().safeParse({ archived_at: '2026-12-02T00:00:00.000Z' })
+    expect(r.success && Object.keys(r.data)).toEqual(['archived_at'])
   })
 })

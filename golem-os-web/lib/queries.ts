@@ -2,7 +2,7 @@ import { createServerSupabaseClient } from '@/lib/supabase/server'
 import { thisMonthStr } from '@/lib/utils'
 import type {
   TaskRow, GoalRow, ObjectiveRow,
-  ReadingRow, FinanceRow, CRMRow,
+  ReadingRow, FinanceRow, DebtRow, CRMRow,
   JobAppRow, TargetCoRow,
   NoteRow, LinkRow,
   ProjectRow, ClientRow, KnowledgeRow,
@@ -179,6 +179,14 @@ export async function getLifeFinances(): Promise<FinanceRow[]> {
   const { data, error } = await sb.from('finances').select('*').is('archived_at', null)
     .or('pillar.eq.life,pillar.is.null')
     .order('entry_date', { ascending: false })
+  if (error) throw error
+  return data ?? []
+}
+
+export async function getDebts(): Promise<DebtRow[]> {
+  const sb = await createServerSupabaseClient()
+  const { data, error } = await sb.from('debts').select('*').is('archived_at', null)
+    .order('balance', { ascending: false })
   if (error) throw error
   return data ?? []
 }

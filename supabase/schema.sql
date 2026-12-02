@@ -157,6 +157,29 @@ create table if not exists public.finances (
 create index if not exists finances_user_idx on public.finances(user_id);
 create index if not exists finances_date_idx on public.finances(entry_date);
 
+-- ─── DEBTS ───────────────────────────────────────────────────────────────────
+create table if not exists public.debts (
+  id               bigserial primary key,
+  user_id          uuid not null references auth.users(id) on delete cascade,
+  pillar           text not null default 'life' check (pillar in ('life','dextrous','palette')),
+  name             text not null,
+  kind             text not null default 'credit_card' check (kind in ('credit_card','fixed_loan','student_loan','other')),
+  lender           text,
+  balance          numeric(14,2) not null default 0 check (balance >= 0),
+  apr              numeric(6,3) check (apr >= 0 and apr <= 100),
+  min_payment      numeric(14,2) check (min_payment >= 0),
+  credit_limit     numeric(14,2) check (credit_limit >= 0),
+  due_day          smallint check (due_day between 1 and 31),
+  status           text not null default 'active' check (status in ('active','paid_off')),
+  balance_as_of    date,
+  source           text,
+  notes            text,
+  archived_at      timestamptz,
+  created_at       timestamptz not null default now(),
+  updated_at       timestamptz not null default now()
+);
+create index if not exists debts_user_idx on public.debts(user_id);
+
 -- ─── CRM ─────────────────────────────────────────────────────────────────────
 create table if not exists public.crm (
   id                 bigserial primary key,
@@ -462,7 +485,7 @@ begin
     'goals','objectives','tasks','reading','notes','links','finances','crm',
     'job_applications','target_companies',
     'health_entries','clients','projects','invoices','knowledge_items',
-    'user_dashboard_config','user_pages','legal_documents','deadlines'
+    'user_dashboard_config','user_pages','legal_documents','deadlines','debts'
   ]
   loop
     execute format('drop trigger if exists %I_set_updated_at on public.%I', t, t);
@@ -484,7 +507,7 @@ begin
     'job_applications','target_companies',
     'health_entries','clients','projects','invoices','knowledge_items',
     'cross_links','integration_cache','user_dashboard_config','user_pages',
-    'legal_documents','knowledge_memory','deadlines'
+    'legal_documents','knowledge_memory','deadlines','debts'
   ]
   loop
     execute format('alter table public.%I enable row level security', t);
@@ -532,7 +555,7 @@ grant select, insert, update, delete
      public.health_entries, public.clients, public.projects, public.invoices,
      public.knowledge_items, public.cross_links, public.integration_cache,
      public.user_dashboard_config, public.user_pages,
-     public.legal_documents, public.knowledge_memory, public.deadlines
+     public.legal_documents, public.knowledge_memory, public.deadlines, public.debts
   to authenticated;
 
 -- ingestion_log: select-only grant, matching its select-only RLS policy
@@ -549,5 +572,6 @@ grant usage, select
     public.legal_documents_id_seq,
     public.knowledge_memory_id_seq,
     public.deadlines_id_seq,
+    public.debts_id_seq,
     public.ingestion_log_id_seq
   to authenticated;

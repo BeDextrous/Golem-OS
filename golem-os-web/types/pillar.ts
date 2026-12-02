@@ -46,6 +46,7 @@ export const PILLARS = {
         { label: 'Tasks', href: '/life/tasks' },
         { label: 'Health', href: '/life/health' },
         { label: 'Finances', href: '/life/finances' },
+        { label: 'Debts', href: '/life/debts' },
         { label: 'Reading', href: '/life/reading' },
         { label: 'Notes', href: '/life/notes' },
         { label: 'Links', href: '/life/links' },
