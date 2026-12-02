@@ -150,6 +150,8 @@ function startServerConnect(connection: ConnectionKey, selectAccount: boolean): 
   here.searchParams.delete('google')
   const params = new URLSearchParams({ connection, next: here.pathname + here.search })
   if (selectAccount) params.set('select', '1')
+  // Intentional full-page navigation to an API route that 302s to Google, not a Next page; router.push cannot do this
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
   window.location.assign(`/api/google/connect?${params.toString()}`)
   return new Promise<never>(() => {})
 }
