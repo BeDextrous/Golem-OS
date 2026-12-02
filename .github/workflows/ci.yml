@@ -25,7 +25,7 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: golem-os-web/.next/cache
           key: nextjs-${{ runner.os }}-${{ hashFiles('golem-os-web/package-lock.json') }}-${{ hashFiles('golem-os-web/**/*.ts', 'golem-os-web/**/*.tsx') }}
