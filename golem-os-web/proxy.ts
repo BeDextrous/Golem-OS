@@ -28,7 +28,12 @@ export async function proxy(request: NextRequest) {
   const { data: { user } } = await supabase.auth.getUser()
 
   const pathname = request.nextUrl.pathname
-  const isPublic = pathname.startsWith('/login') || pathname.startsWith('/api/auth')
+  // /privacy and /terms must be reachable logged out: Google's OAuth consent screen links to them
+  const isPublic =
+    pathname.startsWith('/login') ||
+    pathname.startsWith('/api/auth') ||
+    pathname === '/privacy' ||
+    pathname === '/terms'
 
   if (!user && !isPublic) {
     const url = request.nextUrl.clone()
