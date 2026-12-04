@@ -4,6 +4,7 @@ import { Plus } from 'lucide-react'
 import { useCrudDrawer } from '@/lib/use-crud-drawer'
 import { Button, Input, Select } from '@/components/ui'
 import { ItemDrawer } from '@/components/data/item-drawer'
+import { CashflowDashboard } from '@/components/views/cashflow-dashboard'
 import type { FinanceRow } from '@/types/entities'
 
 import { todayStr } from '@/lib/utils'
@@ -20,9 +21,12 @@ type Form = Partial<Omit<FinanceRow, 'id' | 'user_id' | 'created_at' | 'updated_
 export function FinancesView({
   initialItems,
   defaultPillar,
+  totalDebt,
 }: {
   initialItems: FinanceRow[]
   defaultPillar?: string
+  /** When given, shows the cash-flow dashboard above the entries list. */
+  totalDebt?: number
 }) {
   const {
     items, form, upd, drawerOpen, closeDrawer, editItem,
@@ -78,7 +82,7 @@ export function FinancesView({
     : 'Finances'
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-6 space-y-5">
+    <div className="max-w-5xl mx-auto px-4 py-6 space-y-5">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-semibold text-stone-900 dark:text-stone-50">{heading}</h1>
@@ -88,6 +92,13 @@ export function FinancesView({
           <Plus size={14} /> New Entry
         </Button>
       </div>
+
+      {totalDebt != null && (
+        <CashflowDashboard
+          rows={items.map(f => ({ entry_date: f.entry_date ?? '', amount: f.amount ?? 0, category: f.category }))}
+          totalDebt={totalDebt}
+        />
+      )}
 
       <div className="space-y-6">
         {byMonth.map(([month, entries]) => (
