@@ -2,7 +2,8 @@
 import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { cn, thisMonthStr } from '@/lib/utils'
-import { summarizeDebts } from '@/lib/debt-math'
+import { ledgerMatchesGroup, studentLoanGroup, summarizeDebts } from '@/lib/debt-math'
+import { useLocalStorage } from '@/lib/use-local-storage'
 import {
   debtToIncome, gradeCreditScore, isCardPayment, gradeDti, gradeSavingsRate, gradeSpendTrend, gradeUtilization,
   monthLabel, monthOf, monthlySeries, monthsBetween, pctChange, ratesOfChange, spendByCategory, totals,
@@ -63,8 +64,34 @@ export function FinanceDashboard({ items, pillar, debts = [], creditScores, invo
   const spend = useMemo(() => (from && to ? spendByCategory(ledger, from, to) : []), [ledger, from, to])
   const income = useMemo(() => (from && to ? incomeByCategory(ledger, from, to) : []), [ledger, from, to])
 
-  const debtSummary = useMemo(() => summarizeDebts(debts), [debts])
-  const dti = useMemo(() => debtToIncome(ledger, full, debtSummary.monthlyMinimum), [ledger, full, debtSummary.monthlyMinimum])
+  // Student-loan groups the viewer can leave out of debt totals and DTI (remembered per browser).
+  const [excludedRaw, setExcludedRaw] = useLocalStorage('finances:excluded-loan-groups')
+  const excluded = useMemo(() => {
+    try { const v = JSON.parse(excludedRaw ?? '[]'); return new Set<string>(Array.isArray(v) ? v : []) } catch { return new Set<string>() }
+  }, [excludedRaw])
+  const loanGroups = useMemo(() => {
+    const m = new Map<string, { balance: number; min: number }>()
+    debts.filter(d => d.status === 'active').forEach(d => {
+      const g = studentLoanGroup(d)
+      if (!g) return
+      const cur = m.get(g) ?? { balance: 0, min: 0 }
+      m.set(g, { balance: cur.balance + d.balance, min: cur.min + (d.min_payment ?? 0) })
+    })
+    return [...m.entries()].sort((a, b) => b[1].balance - a[1].balance)
+  }, [debts])
+  const toggleGroup = (g: string) => {
+    const next = new Set(excluded)
+    if (next.has(g)) next.delete(g)
+    else next.add(g)
+    setExcludedRaw(JSON.stringify([...next]))
+  }
+  const countedDebts = useMemo(() => debts.filter(d => { const g = studentLoanGroup(d); return !g || !excluded.has(g) }), [debts, excluded])
+  const dtiLedger = useMemo(
+    () => (excluded.size ? ledger.filter(r => ![...excluded].some(g => ledgerMatchesGroup(r.category, g))) : ledger),
+    [ledger, excluded],
+  )
+  const debtSummary = useMemo(() => summarizeDebts(countedDebts), [countedDebts])
+  const dti = useMemo(() => debtToIncome(dtiLedger, full, debtSummary.monthlyMinimum), [dtiLedger, full, debtSummary.monthlyMinimum])
   const latestScore = creditScores.rows[creditScores.rows.length - 1]?.score ?? null
 
   // ── Dextrous: invoices ───────────────────────────────────────────────────────
@@ -239,8 +266,21 @@ export function FinanceDashboard({ items, pillar, debts = [], creditScores, invo
           <RatesPanel roc={roc} inLabel={inLabel} outLabel={outLabel} />
           {!isBiz && (
             <Panel title="Debt" action={<Link href="/life/debts" className="text-xs text-muted hover:text-stone-900 dark:hover:text-stone-100">Debt tracker →</Link>}>
+              {loanGroups.length > 0 && (
+                <div className="mb-3 pb-3 border-b border-stone-100 dark:border-stone-800">
+                  <p className="text-xs text-muted mb-1.5">Student loans counted</p>
+                  <div className="flex flex-wrap gap-x-4 gap-y-1.5">
+                    {loanGroups.map(([g, v]) => (
+                      <label key={g} className="inline-flex items-center gap-1.5 text-sm text-stone-900 dark:text-stone-100 cursor-pointer">
+                        <input type="checkbox" checked={!excluded.has(g)} onChange={() => toggleGroup(g)} className="accent-stone-700" />
+                        {g} <span className="text-xs text-muted tabular-nums">{usd(v.balance)}{v.min > 0 ? ` · ${usd(v.min)}/mo` : ' · no payment set'}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              )}
               <dl className="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
-                <div><dt className="text-xs text-muted">Total owed</dt><dd className="font-semibold tabular-nums text-stone-900 dark:text-stone-100">{usd(debtSummary.total)}</dd></div>
+                <div><dt className="text-xs text-muted">Total owed{excluded.size > 0 && loanGroups.some(([g]) => excluded.has(g)) ? ' (some loans left out)' : ''}</dt><dd className="font-semibold tabular-nums text-stone-900 dark:text-stone-100">{usd(debtSummary.total)}</dd></div>
                 <div><dt className="text-xs text-muted">Minimums / mo</dt><dd className="font-semibold tabular-nums text-stone-900 dark:text-stone-100">{usd(debtSummary.monthlyMinimum)}</dd></div>
                 <div><dt className="text-xs text-muted">Debt-to-income (minimums)</dt><dd className="font-semibold tabular-nums text-stone-900 dark:text-stone-100">{pct(dti.minimumsDti, 1)}</dd></div>
                 <div><dt className="text-xs text-muted">Loan payments made / income</dt><dd className="font-semibold tabular-nums text-stone-900 dark:text-stone-100">{pct(dti.paidDti, 1)}</dd></div>

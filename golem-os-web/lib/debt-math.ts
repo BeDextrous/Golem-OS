@@ -1,6 +1,8 @@
 // Pure summary math for the debt tracker. Kept out of the view so it can be tested.
 
 export interface DebtLike {
+  name?: string
+  lender?: string | null
   balance: number
   apr: number | null
   min_payment: number | null
@@ -69,3 +71,24 @@ export const KIND_LABEL: Record<string, string> = {
 }
 
 export const KIND_ORDER = ['credit_card', 'fixed_loan', 'student_loan', 'other'] as const
+
+/**
+ * Which student-loan group a debt belongs to, so whole groups can be left out of the
+ * totals (e.g. federal loans with no payment due, or a private refi). Null for other debts.
+ * Groups by servicer: names or lenders mentioning Aidvantage / Dept of Ed are "Federal (Aidvantage)",
+ * SoFi is "SoFi", anything else uses its lender or name.
+ */
+export function studentLoanGroup(d: Pick<DebtLike, 'kind' | 'name' | 'lender'>): string | null {
+  if (d.kind !== 'student_loan') return null
+  const text = `${d.name ?? ''} ${d.lender ?? ''}`
+  if (/aidvantage|dept\.? of ed|department of education|federal/i.test(text)) return 'Federal (Aidvantage)'
+  if (/sofi/i.test(text)) return 'SoFi'
+  return d.lender?.trim() || d.name?.trim() || 'Student loan'
+}
+
+/** Words that tie a ledger payment category to a student-loan group ("Student loan (SoFi)" -> SoFi). */
+export function ledgerMatchesGroup(category: string | null | undefined, group: string): boolean {
+  if (!category || !/student loan|loan/i.test(category)) return false
+  if (group === 'Federal (Aidvantage)') return /aidvantage|federal|dept\.? of ed/i.test(category)
+  return category.toLowerCase().includes(group.toLowerCase())
+}
