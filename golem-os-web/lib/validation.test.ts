@@ -78,6 +78,7 @@ const VALID: Record<CrudTable, Record<string, unknown>> = {
   tasks: { name: 'Task', status: 'To Do', priority: 'High', pillar: 'palette', due_date: '2026-10-14', project_id: 3 },
   finances: { label: 'Rent', amount: -2000, entry_date: '2026-10-01', category: 'Housing', pillar: 'life' },
   debts: { name: 'Chase Freedom', pillar: 'life', kind: 'credit_card', balance: 5000, apr: '24.99', min_payment: 150, credit_limit: '10000', due_day: '18', status: 'active', balance_as_of: '2026-10-15' },
+  credit_scores: { score: '742', pillar: 'life', bureau: 'TransUnion', model: 'VantageScore 3.0', as_of: '2026-12-01', source: 'Credit Karma' },
   goals: { title: 'Ship Pagemaster', status: 'Active', pillar: 'dextrous', area: 'Product', notes: 'x' },
   objectives: { title: 'Beta', goal_id: 2, current_value: '3', target_value: 10, metric_unit: 'clients', deadline: '2026-12-31' },
   notes: { title: 'Idea', content: 'text', tags: 'a,b', pillar: 'life', updated_at: '2026-10-12T14:00:00.000Z' },
@@ -190,5 +191,15 @@ describe('debts', () => {
   it('a partial update never injects defaults (archiving must not reset kind or status)', () => {
     const r = TABLE_SCHEMAS.debts.partial().safeParse({ archived_at: '2026-12-02T00:00:00.000Z' })
     expect(r.success && Object.keys(r.data)).toEqual(['archived_at'])
+  })
+})
+
+describe('credit_scores', () => {
+  it('accepts a typed score and rejects out-of-range ones', () => {
+    const r = TABLE_SCHEMAS.credit_scores.safeParse({ score: '742' })
+    expect(r.success && r.data.score).toBe(742)
+    expect(TABLE_SCHEMAS.credit_scores.safeParse({ score: 250 }).success).toBe(false)
+    expect(TABLE_SCHEMAS.credit_scores.safeParse({ score: 901 }).success).toBe(false)
+    expect(TABLE_SCHEMAS.credit_scores.safeParse({ score: 700.5 }).success).toBe(false)
   })
 })

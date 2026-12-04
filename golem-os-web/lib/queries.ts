@@ -2,7 +2,7 @@ import { createServerSupabaseClient } from '@/lib/supabase/server'
 import { thisMonthStr } from '@/lib/utils'
 import type {
   TaskRow, GoalRow, ObjectiveRow,
-  ReadingRow, FinanceRow, FinanceBriefRow, DebtRow, CRMRow,
+  ReadingRow, FinanceRow, FinanceBriefRow, CreditScoreRow, DebtRow, CRMRow,
   JobAppRow, TargetCoRow,
   NoteRow, LinkRow,
   ProjectRow, ClientRow, KnowledgeRow,
@@ -205,6 +205,22 @@ export async function getFinanceBriefs(pillar: string, limit = 5): Promise<Finan
     return []
   }
   return data ?? []
+}
+
+// Credit score readings, oldest first for the trend line. Entered by hand: there is no
+// bureau feed. Fails soft so the dashboard still renders before the migration is applied.
+export async function getCreditScores(pillar: string): Promise<{ rows: CreditScoreRow[]; available: boolean }> {
+  const sb = await createServerSupabaseClient()
+  const { data, error } = await sb.from('credit_scores').select('*')
+    .is('archived_at', null)
+    .eq('pillar', pillar)
+    .order('as_of', { ascending: true })
+    .limit(200)
+  if (error) {
+    console.error('getCreditScores failed', error.message)
+    return { rows: [], available: false }
+  }
+  return { rows: data ?? [], available: true }
 }
 
 export async function getNoteById(id: number): Promise<NoteRow | null> {
