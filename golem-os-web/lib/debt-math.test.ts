@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { monthlyInterest, summarizeDebts, type DebtLike } from './debt-math'
+import { ledgerMatchesGroup, monthlyInterest, studentLoanGroup, summarizeDebts, type DebtLike } from './debt-math'
 
 const d = (o: Partial<DebtLike>): DebtLike => ({
   balance: 0, apr: null, min_payment: null, credit_limit: null, kind: 'credit_card', status: 'active', ...o,
@@ -51,5 +51,19 @@ describe('summarizeDebts', () => {
   it('sums monthly interest across debts', () => {
     const s = summarizeDebts([d({ balance: 12000, apr: 24 }), d({ balance: 6000, apr: 12 })])
     expect(s.monthlyInterest).toBe(300)
+  })
+})
+
+describe('studentLoanGroup', () => {
+  it('groups student loans by servicer and ignores other debts', () => {
+    expect(studentLoanGroup({ kind: 'student_loan', name: 'Federal student loan (Aidvantage) A', lender: 'Dept of Ed / Aidvantage' })).toBe('Federal (Aidvantage)')
+    expect(studentLoanGroup({ kind: 'student_loan', name: 'SoFi student loan', lender: null })).toBe('SoFi')
+    expect(studentLoanGroup({ kind: 'student_loan', name: 'Nelnet', lender: 'Nelnet' })).toBe('Nelnet')
+    expect(studentLoanGroup({ kind: 'credit_card', name: 'SoFi card', lender: 'SoFi' })).toBeNull()
+  })
+  it('matches ledger payment categories to a group', () => {
+    expect(ledgerMatchesGroup('Student loan (SoFi)', 'SoFi')).toBe(true)
+    expect(ledgerMatchesGroup('Student loan (SoFi)', 'Federal (Aidvantage)')).toBe(false)
+    expect(ledgerMatchesGroup('Shopping', 'SoFi')).toBe(false)
   })
 })
