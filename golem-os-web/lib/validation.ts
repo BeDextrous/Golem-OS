@@ -99,6 +99,20 @@ export const debtSchema = z.strictObject({
   notes: optionalText(2000),
 })
 
+export const creditScoreSchema = z.strictObject({
+  archived_at: optionalTimestamp,
+  pillar: z.enum(PILLARS).optional(),
+  score: z.preprocess(
+    v => (typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v)) ? Number(v) : v),
+    z.number({ error: 'Score must be a number' }).int('Use a whole number').min(300, 'Scores run 300 to 900').max(900, 'Scores run 300 to 900')
+  ),
+  bureau: optionalText(100),
+  model: optionalText(100),
+  as_of: optionalDate,
+  source: optionalText(200),
+  notes: optionalText(2000),
+})
+
 const PILLARS_4 = ['life', 'dextrous', 'palette', 'pagemaster'] as const
 
 export const goalSchema = z.strictObject({
@@ -296,6 +310,7 @@ export const TABLE_SCHEMAS = {
   tasks: taskSchema,
   finances: financeSchema,
   debts: debtSchema,
+  credit_scores: creditScoreSchema,
   goals: goalSchema,
   objectives: objectiveSchema,
   notes: noteSchema,

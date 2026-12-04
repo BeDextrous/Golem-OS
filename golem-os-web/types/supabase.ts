@@ -275,6 +275,51 @@ export type Database = {
         }
         Relationships: []
       }
+      credit_scores: {
+        Row: {
+          archived_at: string | null
+          as_of: string
+          bureau: string | null
+          created_at: string
+          id: number
+          model: string | null
+          notes: string | null
+          pillar: string
+          score: number
+          source: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          archived_at?: string | null
+          as_of?: string
+          bureau?: string | null
+          created_at?: string
+          id?: number
+          model?: string | null
+          notes?: string | null
+          pillar?: string
+          score: number
+          source?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          archived_at?: string | null
+          as_of?: string
+          bureau?: string | null
+          created_at?: string
+          id?: number
+          model?: string | null
+          notes?: string | null
+          pillar?: string
+          score?: number
+          source?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       debts: {
         Row: {
           apr: number | null

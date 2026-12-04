@@ -1,11 +1,12 @@
 'use client'
-import { useMemo } from 'react'
-import { Plus } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { Plus, ChevronDown, ChevronUp } from 'lucide-react'
 import { useCrudDrawer } from '@/lib/use-crud-drawer'
 import { Button, Input, Select } from '@/components/ui'
 import { ItemDrawer } from '@/components/data/item-drawer'
 import type { FinanceRow, FinanceBriefRow } from '@/types/entities'
 import { FinanceMinisterBriefs } from '@/components/finance/finance-minister-briefs'
+import { FinanceDashboard, type FinanceDashboardProps } from '@/components/finance/finance-dashboard'
 
 import { todayStr } from '@/lib/utils'
 const today = () => todayStr()
@@ -22,11 +23,15 @@ export function FinancesView({
   initialItems,
   defaultPillar,
   briefs = [],
+  dashboard,
 }: {
   initialItems: FinanceRow[]
-  defaultPillar?: string
+  defaultPillar?: 'life' | 'dextrous'
   briefs?: FinanceBriefRow[]
+  /** Extra data for the dashboard; the ledger entries come from this view's live list. */
+  dashboard?: Omit<FinanceDashboardProps, 'items' | 'pillar'>
 }) {
+  const [ledgerOpen, setLedgerOpen] = useState(false)
   const {
     items, form, upd, drawerOpen, closeDrawer, editItem,
     openNew, openEdit, save: handleSave, remove: handleDelete,
@@ -57,11 +62,6 @@ export function FinancesView({
     [items]
   )
 
-  const total = useMemo(() =>
-    items.reduce((sum, f) => sum + (f.amount ?? 0), 0),
-    [items]
-  )
-
   const byMonth = useMemo(() => {
     const map = new Map<string, FinanceRow[]>()
     items.forEach(f => {
@@ -81,11 +81,11 @@ export function FinancesView({
     : 'Finances'
 
   return (
-    <div className="max-w-4xl mx-auto px-4 py-6 space-y-5">
+    <div className="max-w-6xl mx-auto px-4 py-6 space-y-5">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-semibold text-stone-900 dark:text-stone-50">{heading}</h1>
-          <p className="text-xs text-muted mt-0.5">Total: {fmt(total)}</p>
+          <p className="text-xs text-muted mt-0.5">{items.length} ledger entries</p>
         </div>
         <Button onClick={openNew} size="sm">
           <Plus size={14} /> New Entry
@@ -94,7 +94,20 @@ export function FinancesView({
 
       <FinanceMinisterBriefs briefs={briefs} />
 
-      <div className="space-y-6">
+      {defaultPillar && dashboard && (
+        <FinanceDashboard {...dashboard} items={items} pillar={defaultPillar} />
+      )}
+
+      <button
+        onClick={() => setLedgerOpen(o => !o)}
+        aria-expanded={ledgerOpen}
+        className="w-full flex items-center justify-between px-4 py-3 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-lg text-left hover:bg-stone-50 dark:hover:bg-stone-800/50 transition-colors"
+      >
+        <span className="text-xs font-bold uppercase tracking-widest text-muted">Ledger · {items.length} entries</span>
+        {ledgerOpen ? <ChevronUp size={14} className="text-muted" /> : <ChevronDown size={14} className="text-muted" />}
+      </button>
+
+      {ledgerOpen && <div className="space-y-6">
         {byMonth.map(([month, entries]) => (
           <section key={month}>
             <p className="text-xs font-bold uppercase tracking-widest text-muted mb-2">
@@ -123,7 +136,7 @@ export function FinancesView({
             </div>
           </section>
         ))}
-      </div>
+      </div>}
 
       {items.length === 0 && (
         <div className="text-center py-16 text-muted">
