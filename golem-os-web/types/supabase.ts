@@ -338,6 +338,48 @@ export type Database = {
         }
         Relationships: []
       }
+      finance_briefs: {
+        Row: {
+          archived_at: string | null
+          body: string
+          created_at: string
+          id: number
+          kind: string
+          period: string | null
+          pillar: string
+          source: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          archived_at?: string | null
+          body?: string
+          created_at?: string
+          id?: number
+          kind?: string
+          period?: string | null
+          pillar?: string
+          source?: string
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          archived_at?: string | null
+          body?: string
+          created_at?: string
+          id?: number
+          kind?: string
+          period?: string | null
+          pillar?: string
+          source?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       finances: {
         Row: {
           amount: number
