@@ -4,7 +4,8 @@ import { Plus } from 'lucide-react'
 import { useCrudDrawer } from '@/lib/use-crud-drawer'
 import { Button, Input, Select } from '@/components/ui'
 import { ItemDrawer } from '@/components/data/item-drawer'
-import type { FinanceRow } from '@/types/entities'
+import type { FinanceRow, FinanceBriefRow } from '@/types/entities'
+import { FinanceMinisterBriefs } from '@/components/finance/finance-minister-briefs'
 
 import { todayStr } from '@/lib/utils'
 const today = () => todayStr()
@@ -20,9 +21,11 @@ type Form = Partial<Omit<FinanceRow, 'id' | 'user_id' | 'created_at' | 'updated_
 export function FinancesView({
   initialItems,
   defaultPillar,
+  briefs = [],
 }: {
   initialItems: FinanceRow[]
   defaultPillar?: string
+  briefs?: FinanceBriefRow[]
 }) {
   const {
     items, form, upd, drawerOpen, closeDrawer, editItem,
@@ -88,6 +91,8 @@ export function FinancesView({
           <Plus size={14} /> New Entry
         </Button>
       </div>
+
+      <FinanceMinisterBriefs briefs={briefs} />
 
       <div className="space-y-6">
         {byMonth.map(([month, entries]) => (

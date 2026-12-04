@@ -2,7 +2,7 @@ import { createServerSupabaseClient } from '@/lib/supabase/server'
 import { thisMonthStr } from '@/lib/utils'
 import type {
   TaskRow, GoalRow, ObjectiveRow,
-  ReadingRow, FinanceRow, DebtRow, CRMRow,
+  ReadingRow, FinanceRow, FinanceBriefRow, DebtRow, CRMRow,
   JobAppRow, TargetCoRow,
   NoteRow, LinkRow,
   ProjectRow, ClientRow, KnowledgeRow,
@@ -188,6 +188,22 @@ export async function getDebts(): Promise<DebtRow[]> {
   const { data, error } = await sb.from('debts').select('*').is('archived_at', null)
     .order('balance', { ascending: false })
   if (error) throw error
+  return data ?? []
+}
+
+// Notes published by the Finance Minister Claude project (via the Supabase
+// connector). Never let a missing table or a bad row break the finances page.
+export async function getFinanceBriefs(pillar: string, limit = 5): Promise<FinanceBriefRow[]> {
+  const sb = await createServerSupabaseClient()
+  const { data, error } = await sb.from('finance_briefs').select('*')
+    .is('archived_at', null)
+    .eq('pillar', pillar)
+    .order('created_at', { ascending: false })
+    .limit(limit)
+  if (error) {
+    console.error('getFinanceBriefs failed', error.message)
+    return []
+  }
   return data ?? []
 }
 

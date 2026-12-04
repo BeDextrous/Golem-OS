@@ -1,7 +1,7 @@
-import { getLifeFinances } from '@/lib/queries'
+import { getLifeFinances, getFinanceBriefs } from '@/lib/queries'
 import { FinancesView } from '@/components/views/finances-view'
 
 export default async function LifeFinancesPage() {
-  const items = await getLifeFinances()
-  return <FinancesView initialItems={items} defaultPillar="life" />
+  const [items, briefs] = await Promise.all([getLifeFinances(), getFinanceBriefs('life')])
+  return <FinancesView initialItems={items} defaultPillar="life" briefs={briefs} />
 }

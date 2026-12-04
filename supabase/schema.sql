@@ -180,6 +180,23 @@ create table if not exists public.debts (
 );
 create index if not exists debts_user_idx on public.debts(user_id);
 
+-- ─── FINANCE BRIEFS (published by the Finance Minister Claude project) ─────
+create table if not exists public.finance_briefs (
+  id            bigserial primary key,
+  user_id       uuid not null references auth.users(id) on delete cascade,
+  pillar        text not null default 'life' check (pillar in ('life','dextrous','palette')),
+  title         text not null,
+  body          text not null default '',
+  kind          text not null default 'brief' check (kind in ('brief','recommendation','alert','plan')),
+  period        text,
+  source        text not null default 'finance_minister',
+  archived_at   timestamptz,
+  created_at    timestamptz not null default now(),
+  updated_at    timestamptz not null default now()
+);
+create index if not exists finance_briefs_user_pillar_idx
+  on public.finance_briefs(user_id, pillar, created_at desc) where archived_at is null;
+
 -- ─── CRM ─────────────────────────────────────────────────────────────────────
 create table if not exists public.crm (
   id                 bigserial primary key,
@@ -485,7 +502,7 @@ begin
     'goals','objectives','tasks','reading','notes','links','finances','crm',
     'job_applications','target_companies',
     'health_entries','clients','projects','invoices','knowledge_items',
-    'user_dashboard_config','user_pages','legal_documents','deadlines','debts'
+    'user_dashboard_config','user_pages','legal_documents','deadlines','debts','finance_briefs'
   ]
   loop
     execute format('drop trigger if exists %I_set_updated_at on public.%I', t, t);
@@ -507,7 +524,7 @@ begin
     'job_applications','target_companies',
     'health_entries','clients','projects','invoices','knowledge_items',
     'cross_links','integration_cache','user_dashboard_config','user_pages',
-    'legal_documents','knowledge_memory','deadlines','debts'
+    'legal_documents','knowledge_memory','deadlines','debts','finance_briefs'
   ]
   loop
     execute format('alter table public.%I enable row level security', t);
