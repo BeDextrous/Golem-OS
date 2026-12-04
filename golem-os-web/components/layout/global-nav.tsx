@@ -3,11 +3,12 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useTheme } from 'next-themes'
-import { Sun, Moon, Search } from 'lucide-react'
+import { Sun, Moon, Search, Mic } from 'lucide-react'
 import { PILLARS } from '@/types/pillar'
 import { createClient } from '@/lib/supabase/client'
 import { useMounted } from '@/lib/use-mounted'
 import { GlobalSearch } from './global-search'
+import { VoiceCapture } from './voice-capture'
 import { AccountMenu } from './account-menu'
 import { MobileNav } from './mobile-nav'
 
@@ -17,6 +18,7 @@ export function GlobalNav({ email = null }: { email?: string | null }) {
   const { resolvedTheme, setTheme } = useTheme()
   const mounted = useMounted()
   const [searchOpen, setSearchOpen] = useState(false)
+  const [captureOpen, setCaptureOpen] = useState(false)
 
   // `mounted` avoids a hydration mismatch on the theme toggle
   // ⌘K / Ctrl+K shortcut
@@ -25,6 +27,11 @@ export function GlobalNav({ email = null }: { email?: string | null }) {
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
         e.preventDefault()
         setSearchOpen(s => !s)
+      }
+      // ⌘⇧V / Ctrl+Shift+V opens voice capture
+      if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'v') {
+        e.preventDefault()
+        setCaptureOpen(true)
       }
     }
     window.addEventListener('keydown', handler)
@@ -103,6 +110,16 @@ export function GlobalNav({ email = null }: { email?: string | null }) {
               <Search size={16} />
             </button>
 
+            {/* Voice capture */}
+            <button
+              onClick={() => setCaptureOpen(true)}
+              className="w-10 h-10 sm:w-8 sm:h-8 pointer-coarse:w-11 pointer-coarse:h-11 flex items-center justify-center rounded-lg text-muted hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
+              aria-label="Add tasks or updates by voice"
+              title="Add tasks or updates by voice (⌘⇧V)"
+            >
+              <Mic size={15} />
+            </button>
+
             {/* Dark mode toggle */}
             {mounted && (
               <button
@@ -121,6 +138,7 @@ export function GlobalNav({ email = null }: { email?: string | null }) {
 
       <MobileNav />
       <GlobalSearch open={searchOpen} onClose={() => setSearchOpen(false)} />
+      <VoiceCapture open={captureOpen} onClose={() => setCaptureOpen(false)} />
     </>
   )
 }
