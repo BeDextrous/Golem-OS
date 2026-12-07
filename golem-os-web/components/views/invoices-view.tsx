@@ -58,6 +58,7 @@ export function InvoicesView({
       due_date:    item.due_date    ?? undefined,
       paid_date:   item.paid_date   ?? undefined,
       notes:       item.notes       ?? undefined,
+      comments: item.comments ?? undefined,
     })
     setDrawerOpen(true)
   }
@@ -182,6 +183,8 @@ export function InvoicesView({
         title={editItem ? 'Edit Invoice' : 'New Invoice'}
         onSave={handleSave}
         onDelete={editItem ? handleDelete : undefined}
+        comments={form.comments}
+        onCommentsChange={v => upd('comments', v)}
       >
         {clients.length > 0 && (
           <Select

@@ -45,6 +45,7 @@ export function ReadingView({ initialItems }: { initialItems: ReadingRow[] }) {
       author: item.author,
       status: item.status,
       progress_pct: item.progress_pct,
+      comments: item.comments ?? undefined,
     })
     setDrawerOpen(true)
   }
@@ -154,6 +155,8 @@ export function ReadingView({ initialItems }: { initialItems: ReadingRow[] }) {
         title={editItem ? 'Edit Book' : 'Add Book'}
         onSave={handleSave}
         onDelete={editItem ? handleDelete : undefined}
+        comments={form.comments}
+        onCommentsChange={v => upd('comments', v)}
       >
         <Input
           label="Book Title"

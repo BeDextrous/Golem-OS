@@ -60,6 +60,7 @@ export function TasksView({
       objective_id: item.objective_id,
       pillar: item.pillar,
       project_id: item.project_id,
+      comments: item.comments,
     }),
     validate: f => (f.name?.trim() ? null : 'Name is required'),
     messages: { created: 'Task created', updated: 'Task updated', deleted: 'Task deleted' },
@@ -239,6 +240,8 @@ export function TasksView({
         title={editItem ? 'Edit Task' : 'New Task'}
         onSave={handleSave}
         onDelete={editItem ? handleDelete : undefined}
+        comments={form.comments}
+        onCommentsChange={v => upd('comments', v)}
       >
         <Input
           label="Name"

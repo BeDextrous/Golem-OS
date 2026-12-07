@@ -56,6 +56,7 @@ export const taskSchema = z.strictObject({
   project_id: optionalId,
   client_id: optionalId,
   pillar: optionalEnum(PILLARS),
+  comments: longText,
 })
 
 export const financeSchema = z.strictObject({
@@ -65,6 +66,7 @@ export const financeSchema = z.strictObject({
   amount: z.number({ error: 'Amount must be a number' }).finite().min(-1e11).max(1e11),
   entry_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use a YYYY-MM-DD date'),
   pillar: optionalEnum(PILLARS),
+  comments: longText,
 })
 
 export const DEBT_KINDS = ['credit_card', 'fixed_loan', 'student_loan', 'other'] as const
@@ -97,6 +99,7 @@ export const debtSchema = z.strictObject({
   balance_as_of: optionalDate,
   source: optionalText(200),
   notes: optionalText(2000),
+  comments: longText,
 })
 
 export const creditScoreSchema = z.strictObject({
@@ -122,6 +125,7 @@ export const goalSchema = z.strictObject({
   notes: longText,
   pillar: enumOf(PILLARS),
   status: enumOf(['Active', 'Paused', 'Done', 'Archived']),
+  comments: longText,
 })
 
 export const objectiveSchema = z.strictObject({
@@ -133,6 +137,7 @@ export const objectiveSchema = z.strictObject({
   current_value: optionalNumber,
   target_value: optionalNumber,
   deadline: optionalDate,
+  comments: longText,
 })
 
 export const noteSchema = z.strictObject({
@@ -157,6 +162,7 @@ export const linkSchema = z.strictObject({
   parent_note_id: optionalId,
   parent_objective_id: optionalId,
   parent_task_id: optionalId,
+  comments: longText,
 })
 
 export const readingSchema = z.strictObject({
@@ -167,6 +173,7 @@ export const readingSchema = z.strictObject({
     v => (typeof v === 'string' && v.trim() !== '' ? Number(v) : blankToNull(v)),
     z.number().int().min(0).max(100).nullish()
   ),
+  comments: longText,
 })
 
 export const healthSchema = z.strictObject({
@@ -177,6 +184,7 @@ export const healthSchema = z.strictObject({
   source: enumOf(['manual', 'oura', 'apple_health']),
   unit: optionalText(50),
   value: optionalNumber,
+  comments: longText,
 })
 
 export const projectSchema = z.strictObject({
@@ -190,6 +198,7 @@ export const projectSchema = z.strictObject({
   drive_folder_id: optionalText(200),
   start_date: optionalDate,
   end_date: optionalDate,
+  comments: longText,
 })
 
 export const clientSchema = z.strictObject({
@@ -211,6 +220,7 @@ export const clientSchema = z.strictObject({
   start_date: optionalDate,
   end_date: optionalDate,
   workspace_group: optionalText(100),
+  comments: longText,
 })
 
 export const knowledgeSchema = z.strictObject({
@@ -219,6 +229,7 @@ export const knowledgeSchema = z.strictObject({
   tags: optionalText(500),
   source_url: optionalUrl,
   project_id: optionalId,
+  comments: longText,
 })
 
 export const invoiceSchema = z.strictObject({
@@ -238,6 +249,7 @@ export const invoiceSchema = z.strictObject({
   wave_invoice_id: optionalText(200),
   wave_synced_at: optionalTimestamp,
   wave_view_url: optionalUrl,
+  comments: longText,
 })
 
 export const jobApplicationSchema = z.strictObject({
@@ -255,6 +267,7 @@ export const jobApplicationSchema = z.strictObject({
   next_action_date: optionalDate,
   contact_id: optionalId,
   notes: longText,
+  comments: longText,
 })
 
 export const crmSchema = z.strictObject({
@@ -268,6 +281,7 @@ export const crmSchema = z.strictObject({
   interaction_log: longText,
   pillar: enumOf(PILLARS),
   tags: optionalText(500),
+  comments: longText,
 })
 
 export const targetCompanySchema = z.strictObject({
@@ -276,6 +290,7 @@ export const targetCompanySchema = z.strictObject({
   website: optionalUrl,
   priority: enumOf(['High', 'Medium', 'Low']),
   notes: longText,
+  comments: longText,
 })
 
 export const leadSchema = z.strictObject({

@@ -152,7 +152,7 @@ export function FocusView({ initialTasks, initialGoals, initialObjectives }: Pro
   }
   const openEditTask = (t: TaskRow) => {
     setEditTask(t)
-    setTaskForm({ name: t.name, status: t.status, priority: t.priority, area: t.area, due_date: t.due_date, objective_id: t.objective_id, pillar: t.pillar })
+    setTaskForm({ name: t.name, status: t.status, priority: t.priority, area: t.area, due_date: t.due_date, objective_id: t.objective_id, pillar: t.pillar, comments: t.comments })
     setTaskOpen(true)
   }
   const handleSaveTask = async () => {
@@ -194,7 +194,7 @@ export function FocusView({ initialTasks, initialGoals, initialObjectives }: Pro
   }
   const openEditGoal = (g: GoalRow) => {
     setEditGoal(g)
-    setGoalForm({ title: g.title, status: g.status ?? undefined, area: g.area ?? undefined, pillar: g.pillar ?? undefined, notes: g.notes ?? undefined })
+    setGoalForm({ title: g.title, status: g.status ?? undefined, area: g.area ?? undefined, pillar: g.pillar ?? undefined, notes: g.notes ?? undefined, comments: g.comments ?? undefined })
     setGoalOpen(true)
   }
   const handleSaveGoal = async () => {
@@ -230,7 +230,7 @@ export function FocusView({ initialTasks, initialGoals, initialObjectives }: Pro
 
   const openEditObj = (o: ObjectiveRow) => {
     setEditObj(o)
-    setObjForm({ title: o.title, goal_id: o.goal_id ?? undefined, current_value: o.current_value ?? undefined, target_value: o.target_value ?? undefined, metric_unit: o.metric_unit ?? undefined, deadline: o.deadline ?? undefined, pillar: o.pillar ?? undefined })
+    setObjForm({ title: o.title, goal_id: o.goal_id ?? undefined, current_value: o.current_value ?? undefined, target_value: o.target_value ?? undefined, metric_unit: o.metric_unit ?? undefined, deadline: o.deadline ?? undefined, pillar: o.pillar ?? undefined, comments: o.comments ?? undefined })
     setObjOpen(true)
   }
   const handleSaveObj = async () => {
@@ -555,6 +555,8 @@ export function FocusView({ initialTasks, initialGoals, initialObjectives }: Pro
         title={editTask ? 'Edit Task' : 'New Task'}
         onSave={handleSaveTask}
         onDelete={editTask ? handleDeleteTask : undefined}
+        comments={taskForm.comments}
+        onCommentsChange={v => updT('comments', v)}
       >
         <Input label="Name" value={taskForm.name ?? ''} onChange={e => updT('name', e.target.value)} placeholder="Task name" />
         <Select label="Status" value={taskForm.status ?? ''} onChange={e => updT('status', e.target.value)} placeholder="— None —" options={TASK_STATUSES.map(s => ({ value: s, label: s }))} />
@@ -581,6 +583,8 @@ export function FocusView({ initialTasks, initialGoals, initialObjectives }: Pro
         title={editGoal ? 'Edit Goal' : 'New Goal'}
         onSave={handleSaveGoal}
         onDelete={editGoal ? handleDeleteGoal : undefined}
+        comments={goalForm.comments}
+        onCommentsChange={v => updG('comments', v)}
       >
         <Input label="Title" value={goalForm.title ?? ''} onChange={e => updG('title', e.target.value)} placeholder="Goal title" />
         <Select label="Status" value={goalForm.status ?? ''} onChange={e => updG('status', e.target.value || undefined)} placeholder="— None —" options={GOAL_STATUSES.map(s => ({ value: s, label: s }))} />
@@ -596,6 +600,8 @@ export function FocusView({ initialTasks, initialGoals, initialObjectives }: Pro
         title="Edit Objective"
         onSave={handleSaveObj}
         onDelete={editObj ? handleDeleteObj : undefined}
+        comments={objForm.comments}
+        onCommentsChange={v => updO('comments', v)}
       >
         <Input label="Title" value={objForm.title ?? ''} onChange={e => updO('title', e.target.value)} placeholder="Objective title" />
         <div className="grid grid-cols-2 gap-3">

@@ -35,6 +35,7 @@ export function ClickableTaskList({ initialTasks, goals, objectives, dueBefore, 
     toForm: task => ({
       name: task.name, status: task.status, priority: task.priority, area: task.area,
       due_date: task.due_date, objective_id: task.objective_id, pillar: task.pillar,
+      comments: task.comments,
     }),
     validate: f => (f.name?.trim() ? null : 'Name is required'),
     messages: { updated: 'Task updated', deleted: 'Deleted' },
@@ -115,6 +116,8 @@ export function ClickableTaskList({ initialTasks, goals, objectives, dueBefore, 
         title="Edit Task"
         onSave={handleSave}
         onDelete={editItem ? handleDelete : undefined}
+        comments={form.comments}
+        onCommentsChange={v => upd('comments', v)}
       >
         <Input label="Name" value={form.name ?? ''} onChange={e => upd('name', e.target.value)} placeholder="Task name" />
         <Select label="Status" value={form.status ?? ''} onChange={e => upd('status', e.target.value)} placeholder="— None —" options={STATUSES.map(s => ({ value: s, label: s }))} />
