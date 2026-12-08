@@ -70,6 +70,7 @@ export function ProjectsView({
       end_date:     item.end_date     ?? undefined,
       notes:        item.notes        ?? undefined,
       client_id:    item.client_id    ?? undefined,
+      comments: item.comments ?? undefined,
     })
     setDrawerOpen(true)
   }
@@ -224,6 +225,8 @@ export function ProjectsView({
         title={editItem ? 'Edit Project' : 'New Project'}
         onSave={handleSave}
         onDelete={editItem ? handleDelete : undefined}
+        comments={form.comments}
+        onCommentsChange={v => upd('comments', v)}
       >
         <Input
           label="Name"

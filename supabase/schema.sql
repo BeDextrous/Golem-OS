@@ -41,6 +41,7 @@ create table if not exists public.goals (
   status      text default 'Active' check (status in ('Active','Paused','Done')),
   notes       text,
   pillar      text check (pillar in ('life','dextrous','work')),
+  comments    text,
   created_at  timestamptz not null default now(),
   updated_at  timestamptz not null default now()
 );
@@ -57,6 +58,7 @@ create table if not exists public.objectives (
   metric_unit    text,
   deadline       date,
   pillar         text check (pillar in ('life','dextrous','work')),
+  comments       text,
   created_at     timestamptz not null default now(),
   updated_at     timestamptz not null default now()
 );
@@ -77,6 +79,7 @@ create table if not exists public.tasks (
   pillar        text check (pillar in ('life','dextrous','work')),
   client_id     bigint references public.crm(id) on delete set null,
   project_id    bigint,  -- FK to projects added after projects table (see below)
+  comments      text,
   created_at    timestamptz not null default now(),
   updated_at    timestamptz not null default now()
 );
@@ -92,6 +95,7 @@ create table if not exists public.reading (
   status        text default 'Want to Read'
                 check (status in ('Want to Read','Reading','Paused','Read')),
   progress_pct  int check (progress_pct between 0 and 100),
+  comments      text,
   created_at    timestamptz not null default now(),
   updated_at    timestamptz not null default now()
 );
@@ -132,6 +136,7 @@ create table if not exists public.links (
   parent_goal_id        bigint references public.goals(id)      on delete set null,
   parent_objective_id   bigint references public.objectives(id) on delete set null,
   parent_task_id        bigint references public.tasks(id)      on delete set null,
+  comments              text,
   created_at            timestamptz not null default now(),
   updated_at            timestamptz not null default now(),
   constraint links_single_parent check (
@@ -151,6 +156,7 @@ create table if not exists public.finances (
   category    text,
   amount      numeric(14,2) not null,
   pillar      text check (pillar in ('life','dextrous','work')),
+  comments    text,
   created_at  timestamptz not null default now(),
   updated_at  timestamptz not null default now()
 );
@@ -175,6 +181,7 @@ create table if not exists public.debts (
   source           text,
   notes            text,
   archived_at      timestamptz,
+  comments         text,
   created_at       timestamptz not null default now(),
   updated_at       timestamptz not null default now()
 );
@@ -210,6 +217,7 @@ create table if not exists public.crm (
   tags               text,
   pillar             text check (pillar in ('life','dextrous','work')),
   interaction_log    text,
+  comments           text,
   created_at         timestamptz not null default now(),
   updated_at         timestamptz not null default now()
 );
@@ -237,6 +245,7 @@ create table if not exists public.job_applications (
   source           text,
   next_action      text,
   next_action_date date,
+  comments         text,
   created_at       timestamptz not null default now(),
   updated_at       timestamptz not null default now()
 );
@@ -251,6 +260,7 @@ create table if not exists public.target_companies (
   website      text,
   notes        text,
   priority     text check (priority in ('High','Medium','Low')),
+  comments     text,
   created_at   timestamptz not null default now(),
   updated_at   timestamptz not null default now()
 );
@@ -271,6 +281,7 @@ create table if not exists public.health_entries (
   label       text,
   notes       text,
   source      text default 'manual' check (source in ('manual','oura','apple_health')),
+  comments    text,
   created_at  timestamptz not null default now(),
   updated_at  timestamptz not null default now()
 );
@@ -294,6 +305,7 @@ create table if not exists public.clients (
   memory_doc_file_id text,
   latest_update     text,
   latest_update_at  timestamptz,
+  comments        text,
   created_at      timestamptz not null default now(),
   updated_at      timestamptz not null default now()
 );
@@ -313,6 +325,7 @@ create table if not exists public.projects (
   description   text,
   notes         text,
   drive_folder_id text,
+  comments      text,
   created_at    timestamptz not null default now(),
   updated_at    timestamptz not null default now()
 );
@@ -404,6 +417,7 @@ create table if not exists public.invoices (
   due_date     date,
   paid_date    date,
   notes        text,
+  comments     text,
   created_at   timestamptz not null default now(),
   updated_at   timestamptz not null default now()
 );
@@ -419,6 +433,7 @@ create table if not exists public.knowledge_items (
   tags        text,
   source_url  text,
   project_id  bigint references public.projects(id) on delete set null,
+  comments    text,
   created_at  timestamptz not null default now(),
   updated_at  timestamptz not null default now()
 );

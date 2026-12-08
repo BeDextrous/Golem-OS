@@ -45,6 +45,7 @@ export function FinancesView({
       category:   item.category,
       amount:     item.amount,
       pillar:     item.pillar ?? undefined,
+      comments:   item.comments,
     }),
     validate: f => (f.label?.trim() ? null : 'Label is required'),
     toPayload: f => ({
@@ -150,6 +151,8 @@ export function FinancesView({
         title={editItem ? 'Edit Entry' : 'New Entry'}
         onSave={handleSave}
         onDelete={editItem ? handleDelete : undefined}
+        comments={form.comments}
+        onCommentsChange={v => upd('comments', v)}
       >
         <Input
           label="Label"
