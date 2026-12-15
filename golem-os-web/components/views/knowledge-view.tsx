@@ -40,6 +40,7 @@ export function KnowledgeView({
       tags:       item.tags       ?? undefined,
       source_url: item.source_url ?? undefined,
       project_id: item.project_id ?? undefined,
+      comments: item.comments ?? undefined,
     })
     setDrawerOpen(true)
   }
@@ -217,6 +218,8 @@ export function KnowledgeView({
         title={editItem ? 'Edit Item' : 'New Item'}
         onSave={handleSave}
         onDelete={editItem ? handleDelete : undefined}
+        comments={form.comments}
+        onCommentsChange={v => upd('comments', v)}
       >
         <Input
           label="Title"

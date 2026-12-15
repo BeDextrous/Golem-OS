@@ -273,6 +273,7 @@ export function JobsView({ initialApps, initialContacts, initialTargets }: Props
       remote_type: app.remote_type, source: app.source,
       next_action: app.next_action, next_action_date: app.next_action_date,
       notes: app.notes, contact_id: app.contact_id,
+      comments: app.comments,
     })
     setDrawerOpen(true)
   }
@@ -286,6 +287,7 @@ export function JobsView({ initialApps, initialContacts, initialTargets }: Props
       name: c.name, role: c.role, company: c.company, email: c.email,
       linkedin_url: c.linkedin_url, last_contact_date: c.last_contact_date,
       tags: c.tags, interaction_log: c.interaction_log,
+      comments: c.comments,
     })
     setDrawerOpen(true)
   }
@@ -298,6 +300,7 @@ export function JobsView({ initialApps, initialContacts, initialTargets }: Props
     setTargetForm({
       company_name: t.company_name, industry: t.industry,
       website: t.website, priority: t.priority, notes: t.notes,
+      comments: t.comments,
     })
     setDrawerOpen(true)
   }
@@ -581,6 +584,16 @@ export function JobsView({ initialApps, initialContacts, initialTargets }: Props
         }
         onSave={handleSave}
         onDelete={editId ? handleDelete : undefined}
+        comments={
+          drawerType === 'app' ? appForm.comments
+            : drawerType === 'contact' ? crmForm.comments
+            : targetForm.comments
+        }
+        onCommentsChange={v =>
+          drawerType === 'app' ? updApp('comments', v)
+            : drawerType === 'contact' ? updCrm('comments', v)
+            : updTarget('comments', v)
+        }
       >
         {drawerType === 'app' && (
           <AppForm form={appForm} upd={updApp} contacts={contacts} />

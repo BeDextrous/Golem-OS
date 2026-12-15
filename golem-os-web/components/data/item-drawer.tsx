@@ -4,7 +4,7 @@ import { X, Trash2 } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { cn } from '@/lib/utils'
 import { useDialog } from '@/lib/use-dialog'
-import { Button } from '@/components/ui'
+import { Button, Textarea } from '@/components/ui'
 
 interface ItemDrawerProps {
   open: boolean
@@ -13,6 +13,9 @@ interface ItemDrawerProps {
   onSave: () => Promise<void>
   onDelete?: () => Promise<void>
   children: React.ReactNode
+  /** Free-form comments box shown under the fields. Pass onCommentsChange to show it. */
+  comments?: string | null
+  onCommentsChange?: (value: string) => void
 }
 
 function errorMessage(err: unknown, fallback: string) {
@@ -21,7 +24,8 @@ function errorMessage(err: unknown, fallback: string) {
   return fallback
 }
 
-export function ItemDrawer({ open, onClose, title, onSave, onDelete, children }: ItemDrawerProps) {
+export function ItemDrawer({ open, onClose, title, onSave, onDelete, children, comments, onCommentsChange }: ItemDrawerProps) {
+  const commentsId = useId()
   const [saving, setSaving] = useState(false)
   const [deleteStep, setDeleteStep] = useState(false)
   const [deleting, setDeleting] = useState(false)
@@ -112,6 +116,19 @@ export function ItemDrawer({ open, onClose, title, onSave, onDelete, children }:
         {/* Body */}
         <div className="flex-1 overflow-y-auto p-5 space-y-4">
           {children}
+          {onCommentsChange && (
+            <div className="pt-4 border-t border-stone-200 dark:border-stone-800">
+              <Textarea
+                id={commentsId}
+                label="Comments"
+                value={comments ?? ''}
+                onChange={e => onCommentsChange(e.target.value)}
+                placeholder="Thoughts, context, anything else…"
+                rows={6}
+                className="min-h-32"
+              />
+            </div>
+          )}
         </div>
 
         {/* Footer */}

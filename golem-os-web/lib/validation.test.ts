@@ -203,3 +203,21 @@ describe('credit_scores', () => {
     expect(TABLE_SCHEMAS.credit_scores.safeParse({ score: 700.5 }).success).toBe(false)
   })
 })
+
+describe('comments field', () => {
+  const ITEM_TABLES: CrudTable[] = [
+    'tasks', 'finances', 'debts', 'goals', 'objectives', 'invoices', 'reading', 'health_entries',
+    'links', 'job_applications', 'crm', 'target_companies', 'clients', 'knowledge_items', 'projects',
+  ]
+
+  it.each(ITEM_TABLES)('%s accepts a comments update and keeps line breaks', table => {
+    const r = TABLE_SCHEMAS[table].partial().safeParse({ comments: 'First thought\n\nSecond thought' })
+    expect(r.success).toBe(true)
+    if (r.success) expect((r.data as { comments?: string | null }).comments).toBe('First thought\n\nSecond thought')
+  })
+
+  it('clears to null when the box is emptied', () => {
+    const r = taskSchema.partial().safeParse({ comments: '   ' })
+    expect(r.success && r.data.comments).toBe(null)
+  })
+})
