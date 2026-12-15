@@ -5,6 +5,7 @@ import {
 } from '@/lib/queries'
 import { needsAttention } from '@/lib/pagemaster/billing-status'
 import { CalendarWidget } from '@/components/widgets/calendar-widget'
+import { MorningBrief } from '@/components/brief/morning-brief'
 import { GlanceTiles, PillarCards, type PillarSummary } from '@/components/dashboard/home-glance'
 import { ClickableTaskList } from '@/components/dashboard/clickable-task-list'
 import { todayStr as getTodayStr, thisMonthStr, hourInAppTz } from '@/lib/utils'
@@ -104,6 +105,8 @@ export default async function HomePage() {
         <h1 className="text-2xl font-semibold text-stone-900 dark:text-stone-50">{greeting}</h1>
         <p className="text-sm text-muted mt-0.5">{dateLabel}</p>
       </div>
+
+      <MorningBrief date={todayStr} today={todayStr} openTasks={openTasks} variant="home" />
 
       <GlanceTiles overdue={overdueCount} dueToday={dueTodayCount} open={openTasks.length} />
 

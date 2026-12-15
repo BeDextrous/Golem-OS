@@ -2,7 +2,7 @@ import { createServerSupabaseClient } from '@/lib/supabase/server'
 import { thisMonthStr } from '@/lib/utils'
 import type {
   TaskRow, GoalRow, ObjectiveRow,
-  ReadingRow, FinanceRow, FinanceBriefRow, CreditScoreRow, DebtRow, CRMRow,
+  ReadingRow, FinanceRow, FinanceBriefRow, CreditScoreRow, DebtRow, CRMRow, MorningBriefRow,
   JobAppRow, TargetCoRow,
   NoteRow, LinkRow,
   ProjectRow, ClientRow, KnowledgeRow,
@@ -323,4 +323,32 @@ export async function getClientsWithBilling(): Promise<
     client,
     currentInvoice: invoiceByClientId.get(client.id) ?? null,
   }))
+}
+
+/**
+ * The morning brief for `date` (YYYY-MM-DD), or the most recent one before it when that
+ * day's run hasn't landed yet. Also returns the neighbouring brief dates for prev/next nav.
+ */
+export async function getMorningBrief(date: string): Promise<{
+  row: MorningBriefRow | null
+  prevDate: string | null
+  nextDate: string | null
+}> {
+  const sb = await createServerSupabaseClient()
+  const { data: row, error } = await sb.from('morning_briefs').select('*')
+    .is('archived_at', null)
+    .lte('brief_date', date)
+    .order('brief_date', { ascending: false })
+    .limit(1)
+    .maybeSingle()
+  if (error) throw error
+  if (!row) return { row: null, prevDate: null, nextDate: null }
+
+  const [prev, next] = await Promise.all([
+    sb.from('morning_briefs').select('brief_date').is('archived_at', null)
+      .lt('brief_date', row.brief_date).order('brief_date', { ascending: false }).limit(1).maybeSingle(),
+    sb.from('morning_briefs').select('brief_date').is('archived_at', null)
+      .gt('brief_date', row.brief_date).order('brief_date', { ascending: true }).limit(1).maybeSingle(),
+  ])
+  return { row, prevDate: prev.data?.brief_date ?? null, nextDate: next.data?.brief_date ?? null }
 }
