@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Home, Target } from 'lucide-react'
+import { Home, Target, Users } from 'lucide-react'
 import { PILLARS, type PillarConfig } from '@/types/pillar'
 import { cn } from '@/lib/utils'
 import { PillarIcon } from './pillar-icon'
@@ -15,6 +15,7 @@ export function MobileNav() {
       active: pathname.startsWith(p.routes.root),
     })),
     { href: '/focus', label: 'Focus', icon: <Target size={18} aria-hidden="true" />, color: undefined, active: pathname.startsWith('/focus') },
+    { href: '/people', label: 'People', icon: <Users size={18} aria-hidden="true" />, color: undefined, active: pathname.startsWith('/people') },
   ]
 
   return (

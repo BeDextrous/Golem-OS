@@ -1,13 +1,14 @@
 import Link from 'next/link'
 import {
   getTasks, getFinances, getReading, getRecentNotes, getGoals, getObjectives,
-  getDeadlines, getClientsWithBilling,
+  getDeadlines, getClientsWithBilling, getStaleContacts, getUpcomingPeopleItems,
 } from '@/lib/queries'
 import { needsAttention } from '@/lib/pagemaster/billing-status'
 import { CalendarWidget } from '@/components/widgets/calendar-widget'
 import { MorningBrief } from '@/components/brief/morning-brief'
 import { GlanceTiles, PillarCards, type PillarSummary } from '@/components/dashboard/home-glance'
 import { ClickableTaskList } from '@/components/dashboard/clickable-task-list'
+import { PeopleRows } from '@/components/dashboard/people-rows'
 import { todayStr as getTodayStr, thisMonthStr, hourInAppTz } from '@/lib/utils'
 
 function Section({ title, href, children }: {
@@ -43,13 +44,14 @@ export default async function HomePage() {
   const todayStr  = getTodayStr(today)
   const thisMonth = thisMonthStr(today)
 
-  const [openTasks, finances, currentReads, { notes: recentNotes, total: notesTotal }, goals, objectives, deadlines, billingRows] = await Promise.all([
+  const [openTasks, finances, currentReads, { notes: recentNotes, total: notesTotal }, goals, objectives, deadlines, billingRows, staleContacts, upcomingPeople] = await Promise.all([
     getTasks({ openOnly: true }),
     getFinances({ month: thisMonth }),
     getReading({ status: 'Reading' }),
     getRecentNotes(5),
     getGoals(), getObjectives(),
     getDeadlines(), getClientsWithBilling(),
+    getStaleContacts(5), getUpcomingPeopleItems(14),
   ])
 
   const greeting = (() => {
@@ -133,6 +135,11 @@ export default async function HomePage() {
             </Link>
           </div>
         )}
+      </Section>
+
+      {/* People: reminders, birthdays and overdue touches */}
+      <Section title={`People · ${staleContacts.length + upcomingPeople.length}`} href="/people">
+        <PeopleRows stale={staleContacts} upcoming={upcomingPeople.slice(0, 6)} today={todayStr} />
       </Section>
 
       {/* Recent notes */}

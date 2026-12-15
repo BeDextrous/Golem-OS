@@ -1,8 +1,9 @@
 import { createServerSupabaseClient } from '@/lib/supabase/server'
-import { thisMonthStr } from '@/lib/utils'
+import { thisMonthStr, todayStr } from '@/lib/utils'
+import { addDays } from '@/lib/people-dates'
 import type {
   TaskRow, GoalRow, ObjectiveRow,
-  ReadingRow, FinanceRow, FinanceBriefRow, CreditScoreRow, DebtRow, CRMRow, MorningBriefRow,
+  ReadingRow, FinanceRow, FinanceBriefRow, CreditScoreRow, DebtRow, CRMRow, CRMReminderRow, MorningBriefRow,
   JobAppRow, TargetCoRow,
   NoteRow, LinkRow,
   ProjectRow, ClientRow, KnowledgeRow,
@@ -81,6 +82,85 @@ export async function getCRM(): Promise<CRMRow[]> {
   const { data, error } = await sb.from('crm').select('*').is('archived_at', null).order('name', { ascending: true })
   if (error) throw error
   return data ?? []
+}
+
+/** People whose next touch is due: cadence set, last contact + cadence has passed. Most overdue first. */
+export async function getStaleContacts(limit = 5): Promise<CRMRow[]> {
+  const sb = await createServerSupabaseClient()
+  const { data, error } = await sb
+    .from('crm')
+    .select('*')
+    .is('archived_at', null)
+    .not('next_touch_date', 'is', null)
+    .lte('next_touch_date', todayStr())
+    .order('next_touch_date', { ascending: true })
+    .limit(limit)
+  if (error) throw error
+  return data ?? []
+}
+
+export type UpcomingPersonItem = {
+  key: string
+  kind: 'reminder' | 'birthday'
+  personId: number
+  personName: string
+  /** Set for kind 'reminder' so the UI can complete it. */
+  reminderId?: number
+  title: string
+  /** 'YYYY-MM-DD' of the next occurrence (can be before today for overdue reminders). */
+  date: string
+}
+
+/**
+ * Open reminders due within `days` (overdue included) plus birthdays in the same window,
+ * soonest first. Birthdays recur yearly, so only month and day of crm.birthday matter.
+ */
+export async function getUpcomingPeopleItems(days = 14): Promise<UpcomingPersonItem[]> {
+  const sb = await createServerSupabaseClient()
+  const today = todayStr()
+  const until = addDays(today, days)
+
+  const [remindersRes, birthdaysRes] = await Promise.all([
+    sb.from('crm_reminders')
+      .select('*, crm!inner(id, name, archived_at)')
+      .is('done_at', null)
+      .is('crm.archived_at', null)
+      .lte('due_date', until)
+      .order('due_date', { ascending: true }),
+    sb.from('crm')
+      .select('id, name, birthday')
+      .is('archived_at', null)
+      .not('birthday', 'is', null),
+  ])
+  if (remindersRes.error) throw remindersRes.error
+  if (birthdaysRes.error) throw birthdaysRes.error
+
+  const items: UpcomingPersonItem[] = []
+
+  for (const r of (remindersRes.data ?? []) as (CRMReminderRow & { crm: { id: number; name: string } })[]) {
+    items.push({
+      key: `r${r.id}`, kind: 'reminder', personId: r.crm.id, personName: r.crm.name,
+      reminderId: r.id, title: r.title, date: r.due_date,
+    })
+  }
+
+  const year = Number(today.slice(0, 4))
+  for (const p of birthdaysRes.data ?? []) {
+    if (!p.birthday) continue
+    const md = p.birthday.slice(5) // MM-DD
+    // Feb 29 birthdays fall back to Feb 28 in non-leap years
+    const isLeap = (y: number) => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0
+    const dateIn = (y: number) => (md === '02-29' && !isLeap(y) ? `${y}-02-28` : `${y}-${md}`)
+    const next = [dateIn(year), dateIn(year + 1)].find(d => d >= today)
+    if (next && next <= until) {
+      items.push({
+        key: `b${p.id}`, kind: 'birthday', personId: p.id, personName: p.name,
+        title: 'Birthday', date: next,
+      })
+    }
+  }
+
+  return items.sort((a, b) => a.date.localeCompare(b.date))
 }
 
 export async function getJobApps(): Promise<JobAppRow[]> {

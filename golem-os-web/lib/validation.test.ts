@@ -91,6 +91,8 @@ const VALID: Record<CrudTable, Record<string, unknown>> = {
   invoices: { amount: 1200, status: 'Draft', billing_period: '2026-10', client_id: 4, due_date: '2026-11-01' },
   job_applications: { company: 'Acme', role: 'GC', status: 'Applied', remote_type: 'Hybrid', job_url: 'https://jobs.example.com/1' },
   crm: { name: 'Pat', email: 'pat@example.com', linkedin_url: 'https://linkedin.com/in/pat', pillar: 'palette' },
+  crm_interactions: { person_id: 1, kind: 'call', occurred_on: '2026-12-10', summary: 'Intro call', details: 'Talked pricing' },
+  crm_reminders: { person_id: 1, title: 'Send deck', due_date: '2026-12-20', recurrence: 'yearly' },
   target_companies: { company_name: 'Acme', priority: 'High', website: 'https://acme.com' },
   dextrous_leads: { name: 'Lee', email: 'lee@example.com', status: 'New' },
   deadlines: { title: 'File answer', due_date: '2026-11-03', status: 'needs_review' },
@@ -108,6 +110,42 @@ describe('every registered table', () => {
   it.each(Object.keys(TABLE_SCHEMAS) as CrudTable[])('%s accepts a partial update', table => {
     const first = Object.keys(VALID[table])[0]
     expect(TABLE_SCHEMAS[table].partial().safeParse({ [first]: VALID[table][first] }).success).toBe(true)
+  })
+})
+
+describe('people capture', () => {
+  it('crm accepts the new person fields and coerces cadence from form strings', () => {
+    const r = TABLE_SCHEMAS.crm.safeParse({
+      name: 'Pat', contact_type: 'friend', phone: '555-0100', birthday: '1990-05-05',
+      how_met: 'College', introduced_by: 3, cadence_days: '30', next_touch_date: '2027-01-10',
+    })
+    expect(r.success && r.data.cadence_days).toBe(30)
+  })
+  it('crm rejects an unknown contact type, a bad birthday and silly cadences', () => {
+    expect(TABLE_SCHEMAS.crm.safeParse({ name: 'x', contact_type: 'frenemy' }).success).toBe(false)
+    expect(TABLE_SCHEMAS.crm.safeParse({ name: 'x', birthday: 'May 5' }).success).toBe(false)
+    expect(TABLE_SCHEMAS.crm.safeParse({ name: 'x', cadence_days: 0 }).success).toBe(false)
+    expect(TABLE_SCHEMAS.crm.safeParse({ name: 'x', cadence_days: 5000 }).success).toBe(false)
+    expect(TABLE_SCHEMAS.crm.safeParse({ name: 'x', cadence_days: 1.5 }).success).toBe(false)
+  })
+  it('blank cadence and birthday mean "none"', () => {
+    const r = TABLE_SCHEMAS.crm.safeParse({ name: 'x', cadence_days: '', birthday: '' })
+    expect(r.success && r.data.cadence_days).toBeNull()
+    expect(r.success && r.data.birthday).toBeNull()
+  })
+  it('interactions need a person and a summary, and only known kinds', () => {
+    expect(TABLE_SCHEMAS.crm_interactions.safeParse({ person_id: 1, summary: '' }).success).toBe(false)
+    expect(TABLE_SCHEMAS.crm_interactions.safeParse({ summary: 'x' }).success).toBe(false)
+    expect(TABLE_SCHEMAS.crm_interactions.safeParse({ person_id: '1', summary: 'x' }).success).toBe(false)
+    expect(TABLE_SCHEMAS.crm_interactions.safeParse({ person_id: 1, summary: 'x', kind: 'telepathy' }).success).toBe(false)
+  })
+  it('interactions cannot set server-owned source fields from the client', () => {
+    expect(TABLE_SCHEMAS.crm_interactions.safeParse({ person_id: 1, summary: 'x', source: 'gmail', source_ref: 'abc' }).success).toBe(false)
+  })
+  it('reminders need a person, title and a real due date', () => {
+    expect(TABLE_SCHEMAS.crm_reminders.safeParse({ person_id: 1, title: 'x' }).success).toBe(false)
+    expect(TABLE_SCHEMAS.crm_reminders.safeParse({ person_id: 1, title: 'x', due_date: 'soon' }).success).toBe(false)
+    expect(TABLE_SCHEMAS.crm_reminders.safeParse({ person_id: 1, title: 'x', due_date: '2026-12-20', recurrence: 'daily' }).success).toBe(false)
   })
 })
 
