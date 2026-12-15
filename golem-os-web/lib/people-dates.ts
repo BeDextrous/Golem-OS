@@ -32,3 +32,20 @@ export function nextDueAfter(due: string, recurrence: Recurrence, today: string)
   }
   return null
 }
+
+/** Add `days` to a 'YYYY-MM-DD' date string (UTC math, so no DST drift). */
+export function addDays(ymd: string, days: number): string {
+  const d = new Date(`${ymd}T00:00:00Z`)
+  d.setUTCDate(d.getUTCDate() + days)
+  return d.toISOString().slice(0, 10)
+}
+
+/**
+ * When someone is next due for a touch: last contact plus the cadence. With no contact logged yet the
+ * clock starts today, so a new cadence does not instantly mark them overdue. Mirrors the database trigger
+ * (last interaction + cadence_days), which takes over once interactions are logged.
+ */
+export function nextTouchDate(lastContact: string | null, cadenceDays: number | null, today: string): string | null {
+  if (cadenceDays == null || cadenceDays <= 0) return null
+  return addDays(lastContact ?? today, cadenceDays)
+}

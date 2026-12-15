@@ -1,5 +1,6 @@
 import { createServerSupabaseClient } from '@/lib/supabase/server'
 import { thisMonthStr, todayStr } from '@/lib/utils'
+import { addDays } from '@/lib/people-dates'
 import type {
   TaskRow, GoalRow, ObjectiveRow,
   ReadingRow, FinanceRow, FinanceBriefRow, CreditScoreRow, DebtRow, CRMRow, CRMReminderRow, MorningBriefRow,
@@ -81,13 +82,6 @@ export async function getCRM(): Promise<CRMRow[]> {
   const { data, error } = await sb.from('crm').select('*').is('archived_at', null).order('name', { ascending: true })
   if (error) throw error
   return data ?? []
-}
-
-/** Add `days` to a 'YYYY-MM-DD' date string (UTC math, so no DST drift). */
-function addDays(ymd: string, days: number): string {
-  const d = new Date(`${ymd}T00:00:00Z`)
-  d.setUTCDate(d.getUTCDate() + days)
-  return d.toISOString().slice(0, 10)
 }
 
 /** People whose next touch is due: cadence set, last contact + cadence has passed. Most overdue first. */

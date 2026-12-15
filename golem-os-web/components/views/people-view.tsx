@@ -1,4 +1,5 @@
 import { PeopleRows } from '@/components/dashboard/people-rows'
+import { PeopleList } from '@/components/people/people-list'
 import type { CRMRow } from '@/types/entities'
 import type { UpcomingPersonItem } from '@/lib/queries'
 
@@ -11,10 +12,6 @@ function Card({ title, children }: { title: string; children: React.ReactNode })
       {children}
     </div>
   )
-}
-
-function shortDate(ymd: string): string {
-  return new Date(`${ymd}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
 }
 
 export function PeopleView({ people, stale, upcoming, today }: {
@@ -38,38 +35,7 @@ export function PeopleView({ people, stale, upcoming, today }: {
         <PeopleRows stale={stale} upcoming={upcoming} today={today} />
       </Card>
 
-      <Card title={`Everyone · ${people.length}`}>
-        {people.length === 0 ? (
-          <div className="px-4 py-3 text-xs text-muted italic">No people yet.</div>
-        ) : (
-          <ul>
-            {people.map((p, idx) => (
-              <li
-                key={p.id}
-                className={`flex items-center gap-3 px-4 py-2.5 ${idx > 0 ? 'border-t border-stone-100 dark:border-stone-800' : ''}`}
-              >
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm text-stone-800 dark:text-stone-200 truncate">{p.name}</p>
-                  {(p.company || p.role) && (
-                    <p className="text-xs text-muted truncate">{[p.role, p.company].filter(Boolean).join(' · ')}</p>
-                  )}
-                </div>
-                {p.pillar && <span className="text-xs text-muted capitalize shrink-0 hidden sm:inline">{p.pillar}</span>}
-                <div className="text-right shrink-0 text-xs tabular-nums">
-                  <p className="text-muted">
-                    {p.last_contact_date ? `Last ${shortDate(p.last_contact_date)}` : 'No contact logged'}
-                  </p>
-                  {p.next_touch_date && (
-                    <p className={p.next_touch_date <= today ? 'text-amber-700 dark:text-amber-400' : 'text-muted'}>
-                      Next {shortDate(p.next_touch_date)}
-                    </p>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card>
+      <PeopleList people={people} today={today} />
     </div>
   )
 }

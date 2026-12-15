@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { TASK_PRIORITIES, TASK_STATUSES } from '@/lib/task-constants'
+import { CONTACT_TYPES, INTERACTION_KINDS, RECURRENCES } from '@/lib/people-constants'
 
 // Mirrors the CHECK constraints in supabase/schema.sql; the database stays the backstop.
 // 'work' was retired (archived rows keep it in the database); Palette Media replaces it
@@ -268,6 +269,34 @@ export const crmSchema = z.strictObject({
   interaction_log: longText,
   pillar: enumOf(PILLARS),
   tags: optionalText(500),
+  contact_type: enumOf(CONTACT_TYPES),
+  phone: optionalText(50),
+  birthday: optionalDate,
+  how_met: optionalText(500),
+  introduced_by: optionalId,
+  cadence_days: z.preprocess(
+    v => (typeof v === 'string' && v.trim() !== '' && Number.isFinite(Number(v)) ? Number(v) : blankToNull(v)),
+    z.number({ error: 'Use a whole number of days' }).int('Use a whole number of days').min(1, 'At least 1 day').max(3650, 'Ten years at most').nullish()
+  ),
+  next_touch_date: optionalDate,
+})
+
+const personId = z.number({ error: 'Pick a person' }).int().positive('Pick a person')
+
+export const crmInteractionSchema = z.strictObject({
+  person_id: personId,
+  kind: z.enum(INTERACTION_KINDS).optional(),
+  occurred_on: optionalDate,
+  summary: requiredText('Summary', 500),
+  details: longText,
+})
+
+export const crmReminderSchema = z.strictObject({
+  person_id: personId,
+  title: requiredText('Title', 300),
+  due_date: z.string({ error: 'Due date is required' }).regex(/^\d{4}-\d{2}-\d{2}$/, 'Use a YYYY-MM-DD date'),
+  recurrence: z.enum(RECURRENCES).optional(),
+  done_at: optionalTimestamp,
 })
 
 export const targetCompanySchema = z.strictObject({
@@ -323,6 +352,8 @@ export const TABLE_SCHEMAS = {
   invoices: invoiceSchema,
   job_applications: jobApplicationSchema,
   crm: crmSchema,
+  crm_interactions: crmInteractionSchema,
+  crm_reminders: crmReminderSchema,
   target_companies: targetCompanySchema,
   dextrous_leads: leadSchema,
   deadlines: deadlineSchema,

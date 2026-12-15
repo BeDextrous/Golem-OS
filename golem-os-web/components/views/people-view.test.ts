@@ -3,6 +3,8 @@ import { describe, expect, it, vi } from 'vitest'
 import { renderToStaticMarkup } from 'react-dom/server'
 
 vi.mock('@/app/actions/people', () => ({ completeReminder: vi.fn() }))
+vi.mock('@/app/actions/crud', () => ({ createRow: vi.fn(), updateRow: vi.fn(), deleteRow: vi.fn() }))
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
 vi.mock('react-hot-toast', () => ({ default: { error: vi.fn(), success: vi.fn() } }))
 
 import { PeopleView } from './people-view'
@@ -43,5 +45,18 @@ describe('PeopleView', () => {
     expect(html.match(/Mark &quot;/g)).toHaveLength(1) // only the reminder has a done button
     expect(html).toContain('CFO · Acme')
     expect(html).toContain('Needs attention · 3')
+    expect(html).toContain('Add person')
+    expect(html).toContain('Log contact with Alice')
+    expect(html).toContain('Add reminder for Cara')
+  })
+
+  it('shows the search box only once the list is long enough to need it', () => {
+    const few = render({ people: [person({ id: 1 })], stale: [], upcoming: [], today: TODAY })
+    expect(few).not.toContain('Search people')
+    const many = render({
+      people: Array.from({ length: 7 }, (_, i) => person({ id: i + 1, name: `P${i}` })),
+      stale: [], upcoming: [], today: TODAY,
+    })
+    expect(many).toContain('Search people')
   })
 })

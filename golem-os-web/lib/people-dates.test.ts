@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { nextDueAfter } from './people-dates'
+import { addDays, nextDueAfter, nextTouchDate } from './people-dates'
 
 describe('nextDueAfter', () => {
   it('returns null for one-off reminders', () => {
@@ -36,5 +36,26 @@ describe('nextDueAfter', () => {
 
   it('monthly: skips missed months', () => {
     expect(nextDueAfter('2026-06-10', 'monthly', '2026-12-15')).toBe('2027-01-10')
+  })
+})
+
+describe('addDays', () => {
+  it('crosses month and year boundaries', () => {
+    expect(addDays('2026-12-15', 30)).toBe('2027-01-14')
+    expect(addDays('2026-02-27', 2)).toBe('2026-03-01')
+    expect(addDays('2024-02-27', 2)).toBe('2024-02-29')
+  })
+})
+
+describe('nextTouchDate', () => {
+  it('is null without a cadence', () => {
+    expect(nextTouchDate('2026-12-01', null, '2026-12-15')).toBeNull()
+    expect(nextTouchDate('2026-12-01', 0, '2026-12-15')).toBeNull()
+  })
+  it('counts from the last contact when there is one', () => {
+    expect(nextTouchDate('2026-10-01', 30, '2026-12-15')).toBe('2026-10-31')
+  })
+  it('starts the clock today when nobody has been contacted yet', () => {
+    expect(nextTouchDate(null, 30, '2026-12-15')).toBe('2027-01-14')
   })
 })
