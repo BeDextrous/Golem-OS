@@ -4,7 +4,7 @@ import { todayStr as getTodayStr } from '@/lib/utils'
 
 export const metadata = { title: 'Morning brief' }
 
-export default async function BriefPage(props: PageProps<'/brief'>) {
+export default async function BriefPage(props: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const sp = await props.searchParams
   const today = getTodayStr()
   const raw = typeof sp.date === 'string' ? sp.date : ''
