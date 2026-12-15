@@ -81,7 +81,7 @@ export function DebtsView({ initialItems, defaultPillar = 'life' }: { initialIte
         </p>
       </div>
       <div className="text-right shrink-0">
-        <p className="text-sm font-semibold tabular-nums text-stone-700 dark:text-stone-300">{usd(d.balance)}</p>
+        <p className="text-sm font-semibold tabular-nums text-stone-700 dark:text-stone-300">{usd(d.balance)}{d.status === 'active' && d.balance === 0 ? '*' : ''}</p>
         {d.balance_as_of && <p className="text-xs text-muted">as of {d.balance_as_of}</p>}
       </div>
     </button>
