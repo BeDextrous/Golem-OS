@@ -113,6 +113,13 @@ export type Database = {
           updated_at: string
           user_id: string
           archived_at: string | null
+          birthday: string | null
+          cadence_days: number | null
+          contact_type: string | null
+          how_met: string | null
+          introduced_by: number | null
+          next_touch_date: string | null
+          phone: string | null
         }
         Insert: {
           company?: string | null
@@ -129,6 +136,13 @@ export type Database = {
           updated_at?: string
           user_id: string
           archived_at?: string | null
+          birthday?: string | null
+          cadence_days?: number | null
+          contact_type?: string | null
+          how_met?: string | null
+          introduced_by?: number | null
+          next_touch_date?: string | null
+          phone?: string | null
         }
         Update: {
           company?: string | null
@@ -145,8 +159,162 @@ export type Database = {
           updated_at?: string
           user_id?: string
           archived_at?: string | null
+          birthday?: string | null
+          cadence_days?: number | null
+          contact_type?: string | null
+          how_met?: string | null
+          introduced_by?: number | null
+          next_touch_date?: string | null
+          phone?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "crm_introduced_by_fkey"
+            columns: ["introduced_by"]
+            isOneToOne: false
+            referencedRelation: "crm"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crm_interactions: {
+        Row: {
+          created_at: string
+          details: string | null
+          id: number
+          kind: string
+          occurred_on: string
+          person_id: number
+          source: string | null
+          source_ref: string | null
+          summary: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          details?: string | null
+          id?: number
+          kind?: string
+          occurred_on?: string
+          person_id: number
+          source?: string | null
+          source_ref?: string | null
+          summary: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          details?: string | null
+          id?: number
+          kind?: string
+          occurred_on?: string
+          person_id?: number
+          source?: string | null
+          source_ref?: string | null
+          summary?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_interactions_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "crm"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crm_relationships: {
+        Row: {
+          created_at: string
+          id: number
+          inverse_type: string
+          person_id: number
+          related_id: number
+          rel_type: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: number
+          inverse_type: string
+          person_id: number
+          related_id: number
+          rel_type: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: number
+          inverse_type?: string
+          person_id?: number
+          related_id?: number
+          rel_type?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_relationships_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "crm"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crm_relationships_related_id_fkey"
+            columns: ["related_id"]
+            isOneToOne: false
+            referencedRelation: "crm"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crm_reminders: {
+        Row: {
+          created_at: string
+          done_at: string | null
+          due_date: string
+          id: number
+          person_id: number
+          recurrence: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          done_at?: string | null
+          due_date: string
+          id?: number
+          person_id: number
+          recurrence?: string
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          done_at?: string | null
+          due_date?: string
+          id?: number
+          person_id?: number
+          recurrence?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_reminders_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "crm"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       cross_links: {
         Row: {
@@ -1383,7 +1551,16 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      crm_relationships_both: {
+        Row: {
+          person_id: number | null
+          related_id: number | null
+          rel_type: string | null
+          relationship_id: number | null
+          user_id: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       [_ in never]: never
