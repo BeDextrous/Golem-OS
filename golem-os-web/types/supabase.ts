@@ -383,6 +383,39 @@ export type Database = {
         }
         Relationships: []
       }
+      morning_briefs: {
+        Row: {
+          archived_at: string | null
+          brief_date: string
+          created_at: string
+          id: number
+          payload: Json
+          source: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          archived_at?: string | null
+          brief_date: string
+          created_at?: string
+          id?: number
+          payload: Json
+          source?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          archived_at?: string | null
+          brief_date?: string
+          created_at?: string
+          id?: number
+          payload?: Json
+          source?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       finance_briefs: {
         Row: {
           archived_at: string | null
