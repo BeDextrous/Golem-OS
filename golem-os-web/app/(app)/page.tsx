@@ -138,7 +138,7 @@ export default async function HomePage() {
       </Section>
 
       {/* People: reminders, birthdays and overdue touches */}
-      <Section title={`People · ${staleContacts.length + upcomingPeople.length}`}>
+      <Section title={`People · ${staleContacts.length + upcomingPeople.length}`} href="/people">
         <PeopleRows stale={staleContacts} upcoming={upcomingPeople.slice(0, 6)} today={todayStr} />
       </Section>
 

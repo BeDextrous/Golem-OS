@@ -1,6 +1,7 @@
 import { Cake, Bell, UserRound } from 'lucide-react'
 import type { CRMRow } from '@/types/entities'
 import type { UpcomingPersonItem } from '@/lib/queries'
+import { ReminderDoneButton } from './reminder-done-button'
 
 const MS_PER_DAY = 86_400_000
 
@@ -21,7 +22,7 @@ function whenLabel(date: string, today: string): { text: string; overdue: boolea
   return { text: shortDate(date), overdue: false }
 }
 
-const rowBase = 'flex items-center gap-3 px-4 py-2.5'
+const rowBase = 'flex items-center gap-3 px-4 py-2'
 const divider = 'border-t border-stone-100 dark:border-stone-800'
 
 export function PeopleRows({ stale, upcoming, today }: {
@@ -48,6 +49,7 @@ export function PeopleRows({ stale, upcoming, today }: {
             <span className={`text-xs shrink-0 tabular-nums ${when.overdue ? 'text-red-700 dark:text-red-400' : 'text-muted'}`}>
               {when.text}
             </span>
+            {item.reminderId != null && <ReminderDoneButton id={item.reminderId} title={item.title} />}
           </div>
         )
       })}

@@ -110,6 +110,8 @@ export type UpcomingPersonItem = {
   kind: 'reminder' | 'birthday'
   personId: number
   personName: string
+  /** Set for kind 'reminder' so the UI can complete it. */
+  reminderId?: number
   title: string
   /** 'YYYY-MM-DD' of the next occurrence (can be before today for overdue reminders). */
   date: string
@@ -144,7 +146,7 @@ export async function getUpcomingPeopleItems(days = 14): Promise<UpcomingPersonI
   for (const r of (remindersRes.data ?? []) as (CRMReminderRow & { crm: { id: number; name: string } })[]) {
     items.push({
       key: `r${r.id}`, kind: 'reminder', personId: r.crm.id, personName: r.crm.name,
-      title: r.title, date: r.due_date,
+      reminderId: r.id, title: r.title, date: r.due_date,
     })
   }
 

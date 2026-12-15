@@ -87,6 +87,16 @@ export function GlobalNav({ email = null }: { email?: string | null }) {
               >
                 Focus
               </Link>
+              <Link
+                href="/people"
+                className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors ${
+                  pathname.startsWith('/people')
+                    ? 'bg-stone-800 text-white dark:bg-stone-100 dark:text-stone-900'
+                    : 'text-stone-600 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-stone-100'
+                }`}
+              >
+                People
+              </Link>
             </nav>
           </div>
 
