@@ -34,7 +34,7 @@ export async function MorningBrief({ date, today, openTasks, variant = 'full' }:
     return <BriefEmpty message="The morning brief couldn't be loaded right now." />
   }
   if (!result.row) {
-    return <BriefEmpty message="No morning brief yet. The first one lands tomorrow at 7:30 AM." />
+    return <BriefEmpty message="No morning brief yet. The first one lands tomorrow morning." />
   }
   const parsed = parseBrief(result.row.payload)
   if (!parsed.ok) {
