@@ -3,7 +3,7 @@ import { nextTouchDate } from '@/lib/people-dates'
 export type PersonForm = {
   name: string; company: string; role: string; email: string; phone: string
   pillar: string; contact_type: string; birthday: string; cadence: string
-  how_met: string; introduced_by: string; tags: string
+  how_met: string; introduced_by: string; tags: string; comments: string
 }
 
 type ExistingPerson = {
@@ -20,7 +20,7 @@ export function buildPersonPayload(form: PersonForm, existing: ExistingPerson, t
   const payload: Record<string, unknown> = {
     name: form.name, company: form.company, role: form.role, email: form.email, phone: form.phone,
     pillar: form.pillar, contact_type: form.contact_type, birthday: form.birthday,
-    how_met: form.how_met, tags: form.tags,
+    how_met: form.how_met, tags: form.tags, comments: form.comments,
     introduced_by: form.introduced_by ? Number(form.introduced_by) : null,
     cadence_days: cadence,
   }

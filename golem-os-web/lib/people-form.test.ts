@@ -4,7 +4,7 @@ import { TABLE_SCHEMAS } from './validation'
 
 const blank: PersonForm = {
   name: 'Pat', company: '', role: '', email: '', phone: '', pillar: '', contact_type: '',
-  birthday: '', cadence: '', how_met: '', introduced_by: '', tags: '',
+  birthday: '', cadence: '', how_met: '', introduced_by: '', tags: '', comments: '',
 }
 const TODAY = '2026-12-15'
 
@@ -35,6 +35,12 @@ describe('buildPersonPayload', () => {
     const p = buildPersonPayload(blank, { cadence_days: 30, last_contact_date: '2026-10-01' }, TODAY)
     expect(p.cadence_days).toBeNull()
     expect(p.next_touch_date).toBeNull()
+  })
+
+  it('carries comments through, and blank comments become null', () => {
+    expect(buildPersonPayload({ ...blank, comments: 'Met at the offsite' }, null, TODAY).comments).toBe('Met at the offsite')
+    const r = TABLE_SCHEMAS.crm.safeParse(buildPersonPayload(blank, null, TODAY))
+    expect(r.success && r.data.comments).toBeNull()
   })
 
   it('turns introduced_by into a number or null', () => {

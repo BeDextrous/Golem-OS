@@ -24,7 +24,7 @@ const toForm = (p: CRMRow | null): Form => ({
   contact_type: p?.contact_type ?? '', birthday: p?.birthday ?? '',
   cadence: p?.cadence_days != null ? String(p.cadence_days) : '',
   how_met: p?.how_met ?? '', introduced_by: p?.introduced_by != null ? String(p.introduced_by) : '',
-  tags: p?.tags ?? '',
+  tags: p?.tags ?? '', comments: p?.comments ?? '',
 })
 
 /**
@@ -76,7 +76,10 @@ export function PersonDrawer({ open, onClose, person, people, today }: {
   const others = people.filter(p => p.id !== person?.id)
 
   return (
-    <ItemDrawer open={open} onClose={onClose} title={person ? 'Edit person' : 'Add person'} onSave={handleSave}>
+    <ItemDrawer
+      open={open} onClose={onClose} title={person ? 'Edit person' : 'Add person'} onSave={handleSave}
+      comments={form.comments} onCommentsChange={v => set('comments', v)}
+    >
       <Input label="Name" value={form.name} onChange={e => set('name', e.target.value)} placeholder="Full name" />
       <div className="grid grid-cols-2 gap-3">
         <Input label="Company" value={form.company} onChange={e => set('company', e.target.value)} />
