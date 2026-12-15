@@ -65,6 +65,7 @@ export function GoalsView({
       area: g.area ?? undefined,
       pillar: g.pillar ?? undefined,
       notes: g.notes ?? undefined,
+      comments: g.comments ?? undefined,
     })
     setGoalOpen(true)
   }
@@ -85,6 +86,7 @@ export function GoalsView({
       metric_unit: o.metric_unit ?? undefined,
       deadline: o.deadline ?? undefined,
       pillar: o.pillar ?? undefined,
+      comments: o.comments ?? undefined,
     })
     setObjOpen(true)
   }
@@ -321,6 +323,8 @@ export function GoalsView({
         title={editGoal ? 'Edit Goal' : 'New Goal'}
         onSave={handleSaveGoal}
         onDelete={editGoal ? handleDeleteGoal : undefined}
+        comments={goalForm.comments}
+        onCommentsChange={v => updG('comments', v)}
       >
         <Input
           label="Title"
@@ -364,6 +368,8 @@ export function GoalsView({
         title={editObj ? 'Edit Objective' : 'New Objective'}
         onSave={handleSaveObj}
         onDelete={editObj ? handleDeleteObj : undefined}
+        comments={objForm.comments}
+        onCommentsChange={v => updO('comments', v)}
       >
         <Input
           label="Title"

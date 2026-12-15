@@ -58,6 +58,7 @@ export function ClientsView({ initialClients }: { initialClients: ClientRow[] })
       start_date:     item.start_date     ?? undefined,
       end_date:       item.end_date       ?? undefined,
       notes:          item.notes          ?? undefined,
+      comments: item.comments ?? undefined,
     })
     setDrawerOpen(true)
   }
@@ -180,6 +181,8 @@ export function ClientsView({ initialClients }: { initialClients: ClientRow[] })
         title={editItem ? 'Edit Client' : 'New Client'}
         onSave={handleSave}
         onDelete={editItem ? handleDelete : undefined}
+        comments={form.comments}
+        onCommentsChange={v => upd('comments', v)}
       >
         <Input
           label="Name"

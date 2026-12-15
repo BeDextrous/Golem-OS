@@ -33,6 +33,7 @@ export function DebtsView({ initialItems, defaultPillar = 'life' }: { initialIte
       name: item.name, pillar: item.pillar, kind: item.kind, lender: item.lender, balance: item.balance,
       apr: item.apr, min_payment: item.min_payment, credit_limit: item.credit_limit, due_day: item.due_day,
       status: item.status, balance_as_of: item.balance_as_of, source: item.source, notes: item.notes,
+      comments: item.comments,
     }),
     validate: f => (f.name?.trim() ? null : 'Name is required'),
     toPayload: f => ({ ...f, pillar: defaultPillar, balance: f.balance ?? 0 }),
@@ -80,7 +81,7 @@ export function DebtsView({ initialItems, defaultPillar = 'life' }: { initialIte
         </p>
       </div>
       <div className="text-right shrink-0">
-        <p className="text-sm font-semibold tabular-nums text-stone-700 dark:text-stone-300">{usd(d.balance)}</p>
+        <p className="text-sm font-semibold tabular-nums text-stone-700 dark:text-stone-300">{usd(d.balance)}{d.status === 'active' && d.balance === 0 ? '*' : ''}</p>
         {d.balance_as_of && <p className="text-xs text-muted">as of {d.balance_as_of}</p>}
       </div>
     </button>
@@ -143,6 +144,8 @@ export function DebtsView({ initialItems, defaultPillar = 'life' }: { initialIte
         title={editItem ? 'Edit Debt' : 'New Debt'}
         onSave={handleSave}
         onDelete={editItem ? handleDelete : undefined}
+        comments={form.comments}
+        onCommentsChange={v => upd('comments', v)}
       >
         <Input label="Name" value={form.name ?? ''} onChange={e => upd('name', e.target.value)} placeholder="e.g. Chase Freedom" />
         <Select label="Type" value={form.kind ?? 'credit_card'} onChange={e => upd('kind', e.target.value)} options={KIND_OPTS} />

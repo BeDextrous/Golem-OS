@@ -16,6 +16,7 @@ export type Database = {
     Tables: {
       clients: {
         Row: {
+          comments: string | null
           billing_type: string
           company: string | null
           contact_id: number | null
@@ -40,6 +41,7 @@ export type Database = {
           archived_at: string | null
         }
         Insert: {
+          comments?: string | null
           billing_type?: string
           company?: string | null
           contact_id?: number | null
@@ -64,6 +66,7 @@ export type Database = {
           archived_at?: string | null
         }
         Update: {
+          comments?: string | null
           billing_type?: string
           company?: string | null
           contact_id?: number | null
@@ -99,6 +102,7 @@ export type Database = {
       }
       crm: {
         Row: {
+          comments: string | null
           company: string | null
           created_at: string
           email: string | null
@@ -122,6 +126,7 @@ export type Database = {
           phone: string | null
         }
         Insert: {
+          comments?: string | null
           company?: string | null
           created_at?: string
           email?: string | null
@@ -145,6 +150,7 @@ export type Database = {
           phone?: string | null
         }
         Update: {
+          comments?: string | null
           company?: string | null
           created_at?: string
           email?: string | null
@@ -490,6 +496,7 @@ export type Database = {
       }
       debts: {
         Row: {
+          comments: string | null
           apr: number | null
           archived_at: string | null
           balance: number
@@ -510,6 +517,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          comments?: string | null
           apr?: number | null
           archived_at?: string | null
           balance?: number
@@ -530,6 +538,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          comments?: string | null
           apr?: number | null
           archived_at?: string | null
           balance?: number
@@ -628,6 +637,7 @@ export type Database = {
       }
       finances: {
         Row: {
+          comments: string | null
           amount: number
           category: string | null
           created_at: string
@@ -640,6 +650,7 @@ export type Database = {
           archived_at: string | null
         }
         Insert: {
+          comments?: string | null
           amount: number
           category?: string | null
           created_at?: string
@@ -652,6 +663,7 @@ export type Database = {
           archived_at?: string | null
         }
         Update: {
+          comments?: string | null
           amount?: number
           category?: string | null
           created_at?: string
@@ -667,6 +679,7 @@ export type Database = {
       }
       goals: {
         Row: {
+          comments: string | null
           area: string | null
           created_at: string
           id: number
@@ -679,6 +692,7 @@ export type Database = {
           archived_at: string | null
         }
         Insert: {
+          comments?: string | null
           area?: string | null
           created_at?: string
           id?: number
@@ -691,6 +705,7 @@ export type Database = {
           archived_at?: string | null
         }
         Update: {
+          comments?: string | null
           area?: string | null
           created_at?: string
           id?: number
@@ -706,6 +721,7 @@ export type Database = {
       }
       health_entries: {
         Row: {
+          comments: string | null
           category: string
           created_at: string
           entry_date: string
@@ -719,6 +735,7 @@ export type Database = {
           value: number | null
         }
         Insert: {
+          comments?: string | null
           category: string
           created_at?: string
           entry_date?: string
@@ -732,6 +749,7 @@ export type Database = {
           value?: number | null
         }
         Update: {
+          comments?: string | null
           category?: string
           created_at?: string
           entry_date?: string
@@ -799,6 +817,7 @@ export type Database = {
       }
       invoices: {
         Row: {
+          comments: string | null
           amount: number
           billing_period: string | null
           client_id: number | null
@@ -818,6 +837,7 @@ export type Database = {
           archived_at: string | null
         }
         Insert: {
+          comments?: string | null
           amount: number
           billing_period?: string | null
           client_id?: number | null
@@ -837,6 +857,7 @@ export type Database = {
           archived_at?: string | null
         }
         Update: {
+          comments?: string | null
           amount?: number
           billing_period?: string | null
           client_id?: number | null
@@ -867,6 +888,7 @@ export type Database = {
       }
       job_applications: {
         Row: {
+          comments: string | null
           company: string
           contact_id: number | null
           created_at: string
@@ -887,6 +909,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          comments?: string | null
           company: string
           contact_id?: number | null
           created_at?: string
@@ -907,6 +930,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          comments?: string | null
           company?: string
           contact_id?: number | null
           created_at?: string
@@ -938,6 +962,7 @@ export type Database = {
       }
       knowledge_items: {
         Row: {
+          comments: string | null
           content: string | null
           created_at: string
           id: number
@@ -949,6 +974,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          comments?: string | null
           content?: string | null
           created_at?: string
           id?: number
@@ -960,6 +986,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          comments?: string | null
           content?: string | null
           created_at?: string
           id?: number
@@ -1087,6 +1114,7 @@ export type Database = {
       }
       links: {
         Row: {
+          comments: string | null
           created_at: string
           date_added: string | null
           id: number
@@ -1103,6 +1131,7 @@ export type Database = {
           website: string | null
         }
         Insert: {
+          comments?: string | null
           created_at?: string
           date_added?: string | null
           id?: number
@@ -1119,6 +1148,7 @@ export type Database = {
           website?: string | null
         }
         Update: {
+          comments?: string | null
           created_at?: string
           date_added?: string | null
           id?: number
@@ -1234,6 +1264,7 @@ export type Database = {
       }
       objectives: {
         Row: {
+          comments: string | null
           created_at: string
           current_value: number | null
           deadline: string | null
@@ -1248,6 +1279,7 @@ export type Database = {
           archived_at: string | null
         }
         Insert: {
+          comments?: string | null
           created_at?: string
           current_value?: number | null
           deadline?: string | null
@@ -1262,6 +1294,7 @@ export type Database = {
           archived_at?: string | null
         }
         Update: {
+          comments?: string | null
           created_at?: string
           current_value?: number | null
           deadline?: string | null
@@ -1287,6 +1320,7 @@ export type Database = {
       }
       projects: {
         Row: {
+          comments: string | null
           client_id: number | null
           created_at: string
           description: string | null
@@ -1303,6 +1337,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          comments?: string | null
           client_id?: number | null
           created_at?: string
           description?: string | null
@@ -1319,6 +1354,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          comments?: string | null
           client_id?: number | null
           created_at?: string
           description?: string | null
@@ -1346,6 +1382,7 @@ export type Database = {
       }
       reading: {
         Row: {
+          comments: string | null
           author: string | null
           book_title: string
           created_at: string
@@ -1356,6 +1393,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          comments?: string | null
           author?: string | null
           book_title: string
           created_at?: string
@@ -1366,6 +1404,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          comments?: string | null
           author?: string | null
           book_title?: string
           created_at?: string
@@ -1379,6 +1418,7 @@ export type Database = {
       }
       target_companies: {
         Row: {
+          comments: string | null
           company_name: string
           created_at: string
           id: number
@@ -1390,6 +1430,7 @@ export type Database = {
           website: string | null
         }
         Insert: {
+          comments?: string | null
           company_name: string
           created_at?: string
           id?: number
@@ -1401,6 +1442,7 @@ export type Database = {
           website?: string | null
         }
         Update: {
+          comments?: string | null
           company_name?: string
           created_at?: string
           id?: number
@@ -1415,6 +1457,7 @@ export type Database = {
       }
       tasks: {
         Row: {
+          comments: string | null
           area: string | null
           client_id: number | null
           created_at: string
@@ -1431,6 +1474,7 @@ export type Database = {
           archived_at: string | null
         }
         Insert: {
+          comments?: string | null
           area?: string | null
           client_id?: number | null
           created_at?: string
@@ -1447,6 +1491,7 @@ export type Database = {
           archived_at?: string | null
         }
         Update: {
+          comments?: string | null
           area?: string | null
           client_id?: number | null
           created_at?: string

@@ -72,6 +72,7 @@ export function LinksView({
       parent_task_id: item.parent_task_id ?? undefined,
       parent_note_id: item.parent_note_id ?? undefined,
       read_at:        item.read_at        ?? undefined,
+      comments: item.comments ?? undefined,
     })
     setDrawerOpen(true)
   }
@@ -402,6 +403,8 @@ export function LinksView({
         title={editItem ? 'Edit Link' : 'Save Link'}
         onSave={handleSave}
         onDelete={editItem ? handleDelete : undefined}
+        comments={form.comments}
+        onCommentsChange={v => upd('comments', v)}
       >
         <Input
           label="URL"

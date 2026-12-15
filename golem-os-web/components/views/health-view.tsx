@@ -37,6 +37,7 @@ export function HealthView({ initialItems }: { initialItems: HealthRow[] }) {
       entry_date: item.entry_date,
       notes:      item.notes      ?? undefined,
       source:     item.source     ?? undefined,
+      comments: item.comments ?? undefined,
     })
     setDrawerOpen(true)
   }
@@ -150,6 +151,8 @@ export function HealthView({ initialItems }: { initialItems: HealthRow[] }) {
         title={editItem ? 'Edit Entry' : 'Log Entry'}
         onSave={handleSave}
         onDelete={editItem ? handleDelete : undefined}
+        comments={form.comments}
+        onCommentsChange={v => upd('comments', v)}
       >
         <Input
           label="Category"
